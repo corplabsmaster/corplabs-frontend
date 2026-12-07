@@ -1,0 +1,203 @@
+---
+title: "How Long Does It Take to Set Up a WhatsApp AI Agent in Malaysia? Meta's Queue Is the Short Part"
+seoTitle: "WhatsApp AI Agent Setup Time in Malaysia: Days or Weeks?"
+publishedDate: 2026-12-10
+excerpt: >-
+  WhatsApp AI agent setup time in Malaysia: Meta's approvals run from minutes
+  to 14 business days. Your own inputs set the date.
+tags:
+  - WhatsApp
+  - AI Agents
+  - Timeline
+author: Corplabs Team
+draft: true
+video:
+  src: /videos/blog/how-long-to-set-up-whatsapp-ai-agent-malaysia/video.mp4
+  poster: /videos/blog/how-long-to-set-up-whatsapp-ai-agent-malaysia/poster.jpg
+  duration: 30
+---
+
+Ask three WhatsApp vendors how long setup takes and you can get
+["same day"](https://www.go4whatsup.com/malaysia/), "under two weeks" and "it
+depends on Meta". Meta's own help page says a
+verification decision may take up to 14 business days, and its community
+forum has business owners who submitted documents in September and were
+still waiting in November.
+
+All of those can be true at once, because they're timing different things.
+Some are timing Meta's paperwork. Some are timing the build. Almost nobody
+is timing the part that decides your date: what you hand over, and what
+happens to the number your customers already have saved.
+
+## How long does WhatsApp Business API approval take in Malaysia?
+
+If your agent runs on Meta's WhatsApp Business Platform (the "API"), there
+are four checks between you and a live number. Here is what Meta and its
+partners publish for each.
+
+| Step | Published time | Source |
+| --- | --- | --- |
+| Business verification | "Up to 14 business days"; minutes if a Solution Partner submits it for you | [Meta Business Help Center](https://www.facebook.com/business/help/2058515294227817), [Meta partner docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/partner-led-business-verification) |
+| Display name review | Automatic, when the number moves to a higher messaging limit | [Meta display name docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/display-names) |
+| Template review | Up to 24 hours; often minutes, up to 48 hours if a human has to look | [Meta template review docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review/), [Twilio](https://twilio.com/docs/whatsapp/tutorial/message-template-approvals-statuses) |
+| Messaging limit | A new business portfolio starts at 250, shared across its numbers | [Meta messaging limits docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits) |
+
+For verification, Malaysian providers point you to your SSM registration
+certificate, and the document has to show your legal business name and
+registration number
+([SleekFlow](https://help.sleekflow.io/whatsapp/facebook-business-verification),
+[ChatDaddy](https://chatdaddy.tech/blog/whatsapp-business-api-malaysia)).
+Meta's own troubleshooting page lists the usual reasons for rejection:
+expired documents, blurry scans, and a legal name or address that doesn't
+match what you typed into Business Settings
+([Meta](https://en-gb.facebook.com/business/help/2342133782492969)). If your
+SSM certificate says "Syarikat ABC Sdn. Bhd." and your Meta account says "ABC
+Kitchen", fix that before you submit, not after.
+
+Now the uncertainty. Those are published times, not guarantees. Meta's
+community forum carries a run of 2026 posts from businesses stuck "In review"
+far longer:
+[one submitted in early September and still waiting eight weeks later](https://communityforums.atmeta.com/questions-and-discussions-26/business-verification-stuck-in-review-for-8-weeks-blocking-whatsapp-cloud-api-onboarding-181150),
+[another pending since 3 November against the two business days the screen indicated](https://communityforums.atmeta.com/questions-and-discussions-26/business-verification-stuck-in-review-since-nov-3-blocks-whatsapp-cloud-api-phone-registration-portfolio-id-412501115852767-182287).
+These are user reports, not Meta statistics, and people whose verification
+cleared in minutes don't post about it. But no vendor controls that
+queue, so treat any promised date that depends on it as an estimate.
+
+## Which approvals actually hold up an agent that answers enquiries?
+
+Fewer than the table suggests, and this is the part most setup guides skip.
+Three of those four checks govern messages **you** start. An AI sales agent
+mostly sends replies.
+
+- **Templates** are for messages outside the 24-hour window after a customer
+  last wrote to you: order updates, reminders, promotions. A reply inside that
+  window is free-form and needs no template.
+- **The 250 limit** counts the customers you message outside a customer
+  service window. Meta's messaging limits page defines it that way, and
+  [360dialog](https://docs.360dialog.com/docs/resources/wabas/messaging-limits)
+  spells it out: limits apply only to business-initiated messaging. Answer
+  every inbound enquiry you get and you haven't touched it.
+- **Display name review** is triggered by moving up a limit tier, which an
+  inbound-only agent may not do for months.
+
+That leaves business verification.
+[Infobip's documentation](https://www.infobip.com/docs/whatsapp/get-started/sender-registration)
+says you can start messaging customers straight after registering a sender,
+without waiting for verification or display name review, while warning that
+unverified businesses risk restrictions. The forum posts above describe
+verification blocking number registration altogether. So the question for an
+API provider isn't "how long does approval take?" It's "can my agent answer
+customers at the 250 limit while verification is pending, and what do you do
+if it stalls?"
+
+If the answer is yes, Meta's queue only delays your broadcasts and
+follow-ups. If the answer is no, the queue is your go-live date.
+
+## What happens to my existing WhatsApp number?
+
+This decision costs more time than any approval, because it's yours and
+nobody prompts you to make it. A number that's already on the WhatsApp
+Business app can reach the API three ways:
+
+1. **Delete the app account and register the number on the API.** Meta's
+   [migration guide](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/migrate-existing-whatsapp-number-to-a-business-account)
+   is blunt about the price: the message history goes, and the number can't
+   go back to the app unless you deregister it from the API first.
+2. **Keep the app and add the API alongside it**, which Meta calls
+   [onboarding Business app users](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users)
+   and providers call coexistence. Your staff keep the phone app. Partner
+   documentation says up to six months of one-to-one chat history can be
+   synced ([Telnyx](https://developers.telnyx.com/docs/messaging/whatsapp/coexistence)).
+   Not every provider offers it, so ask.
+3. **Start a new number.** Fastest on paper, and it's a number none of your
+   customers has saved.
+
+Pick before the first call. The "same day" claim quoted at the top, for
+instance, is conditional on SSM documents, a business domain and a dedicated
+number.
+
+## Can you skip Meta's approval altogether?
+
+Yes, and it's the route
+[Corpi](/corpi?utm_source=blog&utm_medium=referral&utm_campaign=corpi-blog-how-long-to-set-up-whatsapp-ai-agent-malaysia&utm_content=cta-inline-en-a),
+our WhatsApp AI sales agent, takes. It links to your existing WhatsApp
+Business number when you scan a QR code, the way WhatsApp Web does. There's
+no Meta Business API account, so there's no verification queue, no template
+review and no number migration.
+
+You should know what you're trading. A QR-linked agent isn't on the Business
+Platform, and WhatsApp's Help Center says its apps
+[aren't intended for bulk or automated messaging](https://faq.whatsapp.com/5957850900902049/?locale=en_US)
+and that it bans accounts sending unwanted automated messages. Its
+[Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines?lang=en)
+name unofficial clients and automation used to harm WhatsApp or its users.
+An agent that only answers people who wrote to you first is a long way from
+a spam blaster, but the judgement is WhatsApp's, and a QR-linked number has
+no Meta account manager to appeal to. There's a practical catch too: linked
+devices are logged out if the phone goes unused for more than 14 days
+([WhatsApp Help Center](https://faq.whatsapp.com/647349420360876)), so the
+phone has to stay in service.
+
+Ask any QR-route vendor, us included: what happens the day the link drops or
+the number is restricted, and how fast am I back to answering by hand?
+
+## What does a two-week setup actually consist of?
+
+With approvals out of the way, the calendar is all build and review. Corpi's
+published plan, which is a plan and not a guarantee, runs like this:
+
+| Days | Step | Who's working |
+| --- | --- | --- |
+| Day 1 | Discovery call: business, customers, products, languages, the bot's name | You and us |
+| Day 2–7 | Server, persona, Notion CRM, branded dashboard | Us |
+| Day 7–10 | You test your own bot as a customer; tone and answers get tuned | Mostly you |
+| Day 10–14 | Scan the QR code, go live, first 48 hours monitored together | Both |
+
+Published pricing is from RM 300 a month plus setup from RM 1,500, with a
+three-month minimum, and there's a 7-day free trial before you commit to
+setup. The full tiers are on the
+[Corpi page](/corpi?utm_source=blog&utm_medium=referral&utm_campaign=corpi-blog-how-long-to-set-up-whatsapp-ai-agent-malaysia&utm_content=cta-inline-en-b);
+we've broken down
+[what a WhatsApp chatbot costs on each route](/blog/whatsapp-chatbot-cost-malaysia)
+separately.
+
+Look at who owns days 1 and 7–10. An agent can only quote prices it has
+been given and can only hand off to a person you've named. On either route,
+these are what move the date:
+
+- Your current price list, including bulk tiers and delivery charges.
+- The 20 questions customers ask most. Scroll your own chat history.
+- Handoff rules: who takes over, during which hours, and for what.
+- The languages your customers really write in.
+- Your number decision, plus your SSM certificate if you're going the API
+  route.
+
+## When is the slower route, or no agent at all, the right call?
+
+- **You send order updates, reminders or promotions at volume.** That's
+  template territory. Take the API, start verification today and budget the
+  wait.
+- **Your WhatsApp number is the business** and you won't accept any ban risk
+  on it. Take the API for the same reason.
+- **You get a handful of enquiries a day, in office hours.** The free
+  WhatsApp Business app's quick replies and away message will do, and they
+  take an afternoon.
+- **Your prices change daily and live in someone's head.** No agent can be
+  set up quickly, by anyone, until they're written down.
+
+## What should you do next?
+
+The takeaway: Meta's approvals are measured in minutes to weeks, but for an
+agent that answers enquiries most of them aren't in your way. Your number
+decision and your own answers are.
+
+This week, write one page: the five items in the list above. Then ask each
+vendor two questions. Which route do you use, API or QR link? And what do
+you need from me, on which day?
+
+If you'd like our answer, use the
+[Corplabs contact form](/contact?utm_source=blog&utm_medium=referral&utm_campaign=corpi-blog-how-long-to-set-up-whatsapp-ai-agent-malaysia&utm_content=cta-banner-en-a).
+It's a short enquiry form. We usually reply within a business day, the
+discovery call is free, and the written scope that follows is yours to keep.
+Bring the page and the call starts at your day-by-day plan, or ends with the
+advice that the free app is enough for now.
