@@ -4,6 +4,7 @@ import { createAuth } from "./auth";
 import { createDb } from "./db/client";
 import { defaultMailer } from "./mail";
 import type { QuoteDeps, RequestMeta } from "./service";
+import { parseNotifyEmails } from "./lifecycle";
 import { getStaff, parseStaffEmails } from "./staff";
 
 /**
@@ -49,6 +50,18 @@ export async function requestMeta(): Promise<RequestMeta & { headers: Headers }>
 /** The staff allowlist, read from STAFF_EMAILS on every call so a change needs no code. */
 export function staffEmails(): Set<string> {
   return parseStaffEmails(process.env.STAFF_EMAILS);
+}
+
+/** Who is emailed when a viewer asks for more time or to start discovery. */
+export function notifyEmails(): string[] {
+  return parseNotifyEmails(process.env.QUOTE_NOTIFY_EMAILS, staffEmails());
+}
+
+/** Builds the address of a quote's staff page on the site the request came to. */
+export function staffUrlFor(headers: Headers): (quoteId: string) => string {
+  const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? "localhost:3000";
+  const proto = headers.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return (quoteId) => `${proto}://${host}/staff/quotes/${quoteId}`;
 }
 
 /**

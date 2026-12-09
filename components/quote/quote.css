@@ -170,6 +170,15 @@
   .gate-link{padding:0;border:0;background:transparent;color:var(--primary-300);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
   .gate-notice{color:var(--fg)}
   .gate-error{color:var(--warning)}
+  .request{margin-top:20px}
+  .request .small{max-width:60ch;margin-top:0}
+  .request .gate-button+.small{margin-top:12px}
+  .start h2{font-size:24px}
+  .staff-window{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:16px}
+  .staff-window form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+  .staff-window .gate-input{width:96px;margin-top:6px;font-size:15px}
+  .staff-window .gate-button{flex:none}
+  .staff-flag{margin-top:12px;padding:12px 16px;border:1px solid rgba(255,200,87,.55);border-radius:var(--radius-md);background:rgba(255,200,87,.08);color:var(--fg)}
   .gate-help{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
 
   /* ── Staff pages (not in the reference) ── */

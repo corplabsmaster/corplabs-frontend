@@ -125,6 +125,11 @@ page is a port of [`docs/reference/fee-calculator.html`](docs/reference/fee-calc
 - **Staff** create quotes, add or remove viewers and read each quote's log at
   `/staff`. Only emails in `STAFF_EMAILS` can sign in (`getStaff()` in
   `lib/quote/staff.ts`, checked by every page and action).
+- **Lifecycle** (`lib/quote/lifecycle.ts`): a quote is open for its access
+  window, counted from the first sign-in. After that viewers see a screen with
+  no figures and a "Request more time" button; an open quote ends with a
+  "Start discovery" button. Both email `QUOTE_NOTIFY_EMAILS` (or all staff).
+  Staff reopen a quote, or end access early, from its page.
 - **No analytics** load on `/q` or `/staff` (`lib/private-routes.ts`): the
   address is a secret and GA would record it.
 

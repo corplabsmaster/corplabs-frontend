@@ -1,4 +1,5 @@
 import type { QuoteEventType } from "@/lib/quote/db/schema";
+import type { WindowChange } from "@/lib/quote/lifecycle";
 import type { QuoteFormField, QuoteStatus, ViewerChange } from "@/lib/quote/staff";
 
 /** Copy for the staff pages under /staff. Staff-only, so it can name clients. */
@@ -99,6 +100,25 @@ export const staffCopy = {
       customNone: "Standard",
       customSome: "Set for: {fields}",
     },
+    window: {
+      title: "Access window",
+      unopened: "The window starts at the first sign-in by any viewer and runs for {days} days. There is nothing to reopen yet.",
+      open: "Open until {date}. Setting a new end date counts from now.",
+      expired: "Access ended {date}. Viewers see a screen with no figures and a “Request more time” button. Reopening emails the viewers who asked.",
+      asked: "{emails} asked for more time on {date}.",
+      discovery: "{emails} asked to start discovery on {date}.",
+      days: "Days",
+      reopen: "Reopen",
+      extend: "Set new end date",
+      close: "End access now",
+      pending: "Saving…",
+      results: {
+        ok: "",
+        missing: "That quote no longer exists.",
+        range: "Enter a whole number of days, 1 to 30.",
+        unopened: "Nobody has signed in yet, so there is nothing to reopen.",
+      } satisfies Record<WindowChange, string>,
+    },
     viewers: {
       title: "Viewers",
       lead: "Removing a viewer takes effect at once, even if they are signed in.",
@@ -135,9 +155,13 @@ export const staffCopy = {
         viewer_added: "Viewer added",
         viewer_removed: "Viewer removed",
         reopened: "Reopened",
+        closed: "Access ended by staff",
       } satisfies Record<QuoteEventType, string>,
       notListed: "Not on the viewer list",
       by: "by {by}",
+      days: "for {days} days",
+      notNotified: "No email reached staff",
+      told: "emailed {emails}",
     },
   },
 };

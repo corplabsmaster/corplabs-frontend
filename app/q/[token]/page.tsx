@@ -6,7 +6,13 @@ import "@/components/quote/quote.css";
 import { quoteGate } from "@/data/quote/gate";
 import { getQuoteDeps, requestMeta } from "@/lib/quote/server";
 import { getAccess, logEvent, type QuoteAccess } from "@/lib/quote/service";
-import { requestCodeAction, verifyCodeAction } from "./actions";
+import { viewerRequests } from "@/lib/quote/lifecycle";
+import {
+  requestCodeAction,
+  requestDiscoveryAction,
+  requestMoreTimeAction,
+  verifyCodeAction,
+} from "./actions";
 
 /**
  * A private quote. Rendered per request and never cached. Until getAccess()
@@ -26,6 +32,7 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
   const deps = getQuoteDeps();
 
   let access: QuoteAccess = { state: "gate" };
+  let asked = { extension: false, discovery: false };
   if (deps) {
     const meta = await requestMeta();
     access = await getAccess(deps, { token, headers: meta.headers });
@@ -36,14 +43,28 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
         { quoteId: access.quote.id, email: access.viewerEmail },
         meta
       );
+      asked = await viewerRequests(deps.db, access.quote, access.viewerEmail);
     }
   }
 
   if (access.state === "open") {
-    return <QuoteDocument quote={access.quote} viewerEmail={access.viewerEmail} />;
+    return (
+      <QuoteDocument
+        quote={access.quote}
+        viewerEmail={access.viewerEmail}
+        startDiscovery={requestDiscoveryAction.bind(null, token)}
+        discoveryAsked={asked.discovery}
+      />
+    );
   }
   if (access.state === "expired") {
-    return <ExpiredScreen viewerEmail={access.viewerEmail} />;
+    return (
+      <ExpiredScreen
+        viewerEmail={access.viewerEmail}
+        requestMoreTime={requestMoreTimeAction.bind(null, token)}
+        asked={asked.extension}
+      />
+    );
   }
   return (
     <QuoteGate

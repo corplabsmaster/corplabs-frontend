@@ -162,6 +162,7 @@ export const QUOTE_EVENT_TYPES = [
   "viewer_added",
   "viewer_removed",
   "reopened",
+  "closed",
   "created",
 ] as const;
 export type QuoteEventType = (typeof QUOTE_EVENT_TYPES)[number];

@@ -52,10 +52,36 @@ export const quoteGate = {
   expired: {
     pill: "Access ended",
     title: "Your access to this estimate has ended",
-    lead: "Estimates are open for a limited time. Ask your Corplabs contact if you need to see it again.",
+    lead: "Estimates are open for a limited time. If you need to see it again, ask and we will reopen it for you.",
     signedInAs: "Signed in as {email}.",
+    request: {
+      label: "Request more time",
+      pending: "Sending…",
+      sent: "Your request has reached us. We will email you when the estimate is open again.",
+      already: "You have already asked. We will email you when the estimate is open again.",
+      limited: "Too many attempts. Wait 15 minutes and try again.",
+      failed: "We could not send your request. Please email your Corplabs contact instead.",
+      gate: "This page has changed. Reload it and try again.",
+    },
+  },
+  /** The closing section of an open estimate. */
+  discovery: {
+    title: "Ready to Start?",
+    lead: "Tell us and we will send the discovery agreement and arrange the first session. Pressing the button commits you to nothing.",
+    request: {
+      label: "Start discovery",
+      pending: "Sending…",
+      sent: "Thank you. Your Corplabs contact has been told and will write to you with the next step.",
+      already: "You have already told us. Your Corplabs contact will write to you with the next step.",
+      limited: "Too many attempts. Wait 15 minutes and try again.",
+      failed: "We could not send your request. Please email your Corplabs contact instead.",
+      gate: "This page has changed. Reload it and try again.",
+    },
   },
 };
+
+/** Wording for one viewer button: its label and what it says afterwards. */
+export type RequestCopy = typeof quoteGate.discovery.request;
 
 /** Sign-in for the staff pages. Same form, no confidentiality tick. */
 export const staffGate: GateCopy = {

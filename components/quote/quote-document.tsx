@@ -1,12 +1,15 @@
 import { quoteCopyFor } from "@/data/quote";
+import { quoteGate } from "@/data/quote/gate";
 import { discoveryFor, stagedFee } from "@/lib/quote/calc";
 import { buildCopyContext, type CopyContext } from "@/lib/quote/copy";
 import type { TrainingRow } from "@/lib/quote/db/schema";
 import { fill, rm } from "@/lib/quote/format";
 import type { QuoteRules } from "@/lib/quote/rules/types";
+import type { ViewerRequestResult } from "@/lib/quote/lifecycle";
 import type { QuoteRow } from "@/lib/quote/service";
 import { CopyProtection } from "./copy-protection";
 import { QuoteCalculator } from "./quote-calculator";
+import { RequestButton } from "./request-button";
 import { Rich } from "./rich";
 
 /**
@@ -15,7 +18,18 @@ import { Rich } from "./rich";
  * is built after the gate. Only the calculator and the copy protection run in
  * the browser, and they receive their data as props.
  */
-export function QuoteDocument({ quote, viewerEmail }: { quote: QuoteRow; viewerEmail: string }) {
+export function QuoteDocument({
+  quote,
+  viewerEmail,
+  startDiscovery,
+  discoveryAsked,
+}: {
+  quote: QuoteRow;
+  viewerEmail: string;
+  startDiscovery: () => Promise<ViewerRequestResult>;
+  /** This viewer has already pressed "Start discovery". */
+  discoveryAsked: boolean;
+}) {
   const rules = quote.rulesSnapshot;
   const copy = quoteCopyFor(quote.rulesVersion);
   const ctx = buildCopyContext(quote, viewerEmail, copy);
@@ -143,6 +157,14 @@ export function QuoteDocument({ quote, viewerEmail }: { quote: QuoteRow; viewerE
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="wrap sec" aria-labelledby="start-h">
+        <div className="card start">
+          <h2 id="start-h">{quoteGate.discovery.title}</h2>
+          <p className="sec-lead">{quoteGate.discovery.lead}</p>
+          <RequestButton action={startDiscovery} copy={quoteGate.discovery.request} asked={discoveryAsked} />
+        </div>
       </section>
       <footer className="foot">
         <p className="wrap small">

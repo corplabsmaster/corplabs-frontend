@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { GateState } from "@/components/quote/gate-state";
-import { getQuoteDeps, requestMeta } from "@/lib/quote/server";
+import { requestDiscovery, requestMoreTime, type ViewerRequestResult } from "@/lib/quote/lifecycle";
+import { getQuoteDeps, notifyEmails, requestMeta, staffUrlFor } from "@/lib/quote/server";
 import { isQuoteToken, requestCode, verifyCode } from "@/lib/quote/service";
 
 /**
@@ -54,4 +55,30 @@ export async function verifyCodeAction(
 
   // The session cookie is set; render the page again, now past the gate.
   redirect(isQuoteToken(token) ? `/q/${token}` : "/");
+}
+
+/**
+ * The two buttons a signed-in viewer can press. Both go through getAccess()
+ * inside the service call, so a stranger posting to these gets "gate".
+ */
+async function viewerRequest(
+  token: string,
+  run: typeof requestMoreTime
+): Promise<ViewerRequestResult> {
+  const deps = getQuoteDeps();
+  if (!deps) return "failed";
+  const meta = await requestMeta();
+  return run(
+    deps,
+    { token, headers: meta.headers, notify: notifyEmails(), staffUrl: staffUrlFor(meta.headers) },
+    meta
+  );
+}
+
+export async function requestMoreTimeAction(token: string): Promise<ViewerRequestResult> {
+  return viewerRequest(token, requestMoreTime);
+}
+
+export async function requestDiscoveryAction(token: string): Promise<ViewerRequestResult> {
+  return viewerRequest(token, requestDiscovery);
 }

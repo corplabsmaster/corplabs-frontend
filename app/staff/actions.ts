@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { GateState } from "@/components/quote/gate-state";
+import { closeQuote, reopenQuote, type WindowChange } from "@/lib/quote/lifecycle";
 import { CURRENT_RULES } from "@/lib/quote/rules";
 import { currentStaff, getQuoteDeps, requestMeta, staffEmails } from "@/lib/quote/server";
 import { createQuote } from "@/lib/quote/service";
@@ -110,5 +111,29 @@ export async function removeViewerAction(quoteId: string, formData: FormData): P
   const staff = await currentStaff();
   if (!staff) redirect("/staff/quotes");
   await removeViewer(staff.deps.db, { quoteId, email: formData.get("email"), by: staff.email }, staff.meta);
+  revalidatePath(`/staff/quotes/${quoteId}`);
+}
+
+export async function reopenQuoteAction(
+  quoteId: string,
+  _prev: WindowChange | null,
+  formData: FormData
+): Promise<WindowChange | null> {
+  const staff = await currentStaff();
+  if (!staff) redirect("/staff/quotes");
+  const days = String(formData.get("days") ?? "").trim();
+  const result = await reopenQuote(
+    staff.deps,
+    { quoteId, days: /^\d{1,2}$/.test(days) ? Number(days) : NaN, by: staff.email },
+    staff.meta
+  );
+  revalidatePath(`/staff/quotes/${quoteId}`);
+  return result;
+}
+
+export async function closeQuoteAction(quoteId: string): Promise<void> {
+  const staff = await currentStaff();
+  if (!staff) redirect("/staff/quotes");
+  await closeQuote(staff.deps.db, { quoteId, by: staff.email }, staff.meta);
   revalidatePath(`/staff/quotes/${quoteId}`);
 }

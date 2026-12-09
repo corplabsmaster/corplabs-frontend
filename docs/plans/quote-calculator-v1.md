@@ -110,7 +110,15 @@ End to end (Playwright on a preview, email captured):
 - **Per-client wording** (training rows, monthly inclusions, terms allowances) is an optional "Advanced" part of the form; blank means the standard copy.
 - **Limits:** 20 viewers a quote, 1 to 4 build presets, access window 1 to 30 days.
 
-## 10. Still open
+## 10. Changes made while building phase 3
 
-- The address of the shared inbox for staff notifications (needed in phase 3).
+- **Notifications go to `QUOTE_NOTIFY_EMAILS`**, or to every staff address when it is unset, so the shared inbox can be added later without a code change.
+- **"End access now"** was added for staff. It is how a quote is forced to expire for the gate, and it is useful when a link was sent to the wrong person.
+- **Reopening emails the viewers who asked.** The email names no client and has no link.
+- **Each button works once per viewer**: once per closed window for more time, once per quote for Start discovery. A press whose email failed is logged as such and can be retried.
+- **Start discovery** is a closing section on the open quote; the reference file has no such section. Its wording is in `data/quote/gate.ts`.
+
+## 11. Still open
+
+- The address of the shared inbox for staff notifications: set it as `QUOTE_NOTIFY_EMAILS`. Until then every staff address is notified.
 - DNS records for `quotes@corplabs.co` on Resend (needed before the phase 1 gate).

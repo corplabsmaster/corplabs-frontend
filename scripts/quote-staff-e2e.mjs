@@ -1,6 +1,7 @@
 /**
  * End-to-end check of the staff pages, in a real browser: sign in as staff,
- * create a quote, manage its viewers, open it as a viewer, read the log.
+ * create a quote, manage its viewers, open it as a viewer, read the log, then
+ * the lifecycle: Start discovery, ending access, Request more time, reopening.
  *
  *   QUOTE_E2E_BASE=http://localhost:3010 \
  *   QUOTE_E2E_STAFF=lee@corplabs.test \
@@ -38,6 +39,15 @@ async function codeAfter(count, to) {
     await sleep(100);
   }
   throw new Error(`No code arrived for ${to}.`);
+}
+/** Waits for an email sent after `count` whose subject matches. */
+async function mailAfter(count, subject) {
+  for (let i = 0; i < 50; i++) {
+    const mail = mails().slice(count).find((m) => subject.test(m.subject));
+    if (mail) return mail;
+    await sleep(100);
+  }
+  throw new Error(`No email matching ${subject} arrived.`);
 }
 let passed = 0;
 const step = async (name, fn) => {
@@ -192,6 +202,67 @@ try {
   await shot(page, "staff-list.png");
   await page.goto(`${base}/staff/quotes/${quoteId}`);
   await shot(page, "staff-detail.png");
+
+  await step("Start discovery emails staff and can be pressed once", async () => {
+    await viewer.goto(quoteUrl);
+    const before = mails().length;
+    await viewer.click(".start .gate-button");
+    await viewer.waitForSelector(".start .gate-notice");
+    const mail = await mailAfter(before, /wants to start discovery/);
+    assert.equal(mail.to, staffEmail);
+    assert.match(mail.subject, /^Borneo Timber Sdn Bhd: cy@borneo\.test/);
+    assert.ok(mail.text.includes(`${base}/staff/quotes/${quoteId}`), "the email lacks the staff link");
+    assert.ok(mail.text.includes("2 weeks, RM 8,000"));
+    await viewer.reload();
+    assert.equal(await viewer.locator(".start .gate-button").count(), 0);
+    assert.match(await viewer.locator(".start .gate-notice").textContent(), /already told us/);
+  });
+  await shot(viewer, "viewer-start.png");
+
+  await step("staff see the request and can end access; the viewer then sees no figures", async () => {
+    await page.reload();
+    assert.match(await page.locator(".staff-flag").textContent(), /cy@borneo\.test asked to start discovery/);
+    await page.click('button:text-is("End access now")');
+    await page.waitForSelector('.sec-lead:has-text("Expired")');
+    const res = await viewer.goto(quoteUrl);
+    const html = await res.text();
+    assert.equal(await viewer.locator(".gate-card h1").textContent(), "Your access to this estimate has ended");
+    assert.ok(!/RM \d|Borneo|Yard Tracker|CPL-\d/.test(html), "the expired screen leaks quote data");
+  });
+
+  await step("Request more time emails staff once", async () => {
+    const before = mails().length;
+    await viewer.click(".request .gate-button");
+    await viewer.waitForSelector(".request .gate-notice");
+    const mail = await mailAfter(before, /asked for more time/);
+    assert.equal(mail.to, staffEmail);
+    await viewer.reload();
+    assert.equal(await viewer.locator(".request .gate-button").count(), 0);
+    assert.match(await viewer.locator(".request .gate-notice").textContent(), /already asked/);
+  });
+  await shot(viewer, "viewer-expired.png");
+
+  await step("staff reopen the quote; the viewer is emailed and gets back in", async () => {
+    await page.reload();
+    assert.match(await page.locator(".staff-flag").first().textContent(), /cy@borneo\.test asked for more time/);
+    await shot(page, "staff-expired.png");
+    await page.fill("#reopen-days", "99");
+    await page.click('button:text-is("Reopen")');
+    await page.waitForSelector(".staff-window .gate-error");
+    const before = mails().length;
+    await page.fill("#reopen-days", "2");
+    await page.click('button:text-is("Reopen")');
+    await page.waitForSelector('.sec-lead:has-text("Open until")');
+    const mail = await mailAfter(before, /open again/);
+    assert.equal(mail.to, "cy@borneo.test");
+    assert.ok(!/Borneo|\/q\//.test(mail.text), "the reopen email names the client or carries the link");
+    await viewer.goto(quoteUrl);
+    assert.equal(await viewer.locator("#at-price").textContent(), "RM 53,000");
+    const log = await page.locator(".staff-log").textContent();
+    for (const label of ["Reopened", "Asked for more time", "Access ended by staff", "Saw the expired screen", "Asked to start discovery"]) {
+      assert.ok(log.includes(label), `log lacks "${label}"`);
+    }
+  });
 
   await step("removing a signed-in viewer shuts them out at once", async () => {
     await page.locator("tr", { hasText: "cy@borneo.test" }).first().locator("button").click();

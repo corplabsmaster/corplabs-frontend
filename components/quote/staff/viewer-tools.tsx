@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { staffCopy } from "@/data/quote/staff";
+import type { WindowChange } from "@/lib/quote/lifecycle";
 import type { ViewerChange } from "@/lib/quote/staff";
 
 const copy = staffCopy.detail;
@@ -50,6 +51,37 @@ export function AddViewerForm({ action }: { action: AddAction }) {
           {pending ? copy.viewers.add.pending : copy.viewers.add.submit}
         </button>
       </div>
+      {message && (
+        <p className="small gate-error" role="alert">
+          {message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+type ReopenAction = (state: WindowChange | null, formData: FormData) => Promise<WindowChange | null>;
+
+/** Sets a new end to the access window, counted in days from now. */
+export function ReopenForm({ action, days, label }: { action: ReopenAction; days: number; label: string }) {
+  const [result, submit, pending] = useActionState(action, null);
+  const message = result ? copy.window.results[result] : "";
+  return (
+    <form action={submit}>
+      <label className="staff-label" htmlFor="reopen-days">
+        {copy.window.days}
+        <input
+          className="gate-input"
+          id="reopen-days"
+          name="days"
+          inputMode="numeric"
+          required
+          defaultValue={days}
+        />
+      </label>
+      <button className="gate-button" type="submit" disabled={pending}>
+        {pending ? copy.window.pending : label}
+      </button>
       {message && (
         <p className="small gate-error" role="alert">
           {message}
