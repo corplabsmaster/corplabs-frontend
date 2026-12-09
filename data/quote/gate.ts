@@ -3,6 +3,21 @@
  * before anyone is identified, so nothing here may name a client or a project.
  * If the consent statement changes, bump CONSENT_VERSION in lib/quote/service.ts.
  */
+export interface GateCopy {
+  metaTitle: string;
+  brand: string;
+  pill: string;
+  title: string;
+  lead: string;
+  email: { label: string; placeholder: string; submit: string; pending: string };
+  sent: string;
+  code: { label: string; submit: string; pending: string; change: string; resend: string };
+  /** The statement to tick before the code is accepted. Null where none applies. */
+  consent: string | null;
+  errors: { email: string; consent: string; code: string; limited: string; unavailable: string };
+  help: string;
+}
+
 export const quoteGate = {
   metaTitle: "Private estimate",
   brand: "Corplabs",
@@ -40,4 +55,19 @@ export const quoteGate = {
     lead: "Estimates are open for a limited time. Ask your Corplabs contact if you need to see it again.",
     signedInAs: "Signed in as {email}.",
   },
+};
+
+/** Sign-in for the staff pages. Same form, no confidentiality tick. */
+export const staffGate: GateCopy = {
+  metaTitle: "Staff sign-in",
+  brand: "Corplabs",
+  pill: "Staff · Sign-in required",
+  title: "Staff sign-in",
+  lead: "Enter your Corplabs email and we will send a one-time code.",
+  email: { label: "Email", placeholder: "you@corplabs.co", submit: "Send me a code", pending: "Sending…" },
+  sent: "If {email} is a staff address, a 6-digit code is on its way. It works once and expires in 10 minutes.",
+  code: quoteGate.code,
+  consent: null,
+  errors: quoteGate.errors,
+  help: "Staff access is limited to the addresses in STAFF_EMAILS.",
 };

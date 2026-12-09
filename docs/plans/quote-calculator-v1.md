@@ -103,7 +103,14 @@ End to end (Playwright on a preview, email captured):
 - **The build applies migrations** (`npm run db:migrate`), and does nothing where `DATABASE_URL` is unset.
 - **Middleware skips `/q` and `/staff`**, so they get no currency cookie.
 
-## 9. Still open
+## 9. Changes made while building phase 2
+
+- **Staff are an env allowlist** (`STAFF_EMAILS`), signed in with the same one-time code, session 12 hours. No roles table until there is a second role.
+- **Removing a viewer keeps the row** (`removed_at`) so the log stays readable. Adding them back resets their confidentiality acceptance.
+- **Per-client wording** (training rows, monthly inclusions, terms allowances) is an optional "Advanced" part of the form; blank means the standard copy.
+- **Limits:** 20 viewers a quote, 1 to 4 build presets, access window 1 to 30 days.
+
+## 10. Still open
 
 - The address of the shared inbox for staff notifications (needed in phase 3).
 - DNS records for `quotes@corplabs.co` on Resend (needed before the phase 1 gate).

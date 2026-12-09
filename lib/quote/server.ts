@@ -4,6 +4,7 @@ import { createAuth } from "./auth";
 import { createDb } from "./db/client";
 import { defaultMailer } from "./mail";
 import type { QuoteDeps, RequestMeta } from "./service";
+import { getStaff, parseStaffEmails } from "./staff";
 
 /**
  * The live database, auth and mailer for the quote routes, created on first
@@ -43,4 +44,25 @@ export async function requestMeta(): Promise<RequestMeta & { headers: Headers }>
     ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null,
     userAgent: h.get("user-agent"),
   };
+}
+
+/** The staff allowlist, read from STAFF_EMAILS on every call so a change needs no code. */
+export function staffEmails(): Set<string> {
+  return parseStaffEmails(process.env.STAFF_EMAILS);
+}
+
+/**
+ * The signed-in staff member, or null. Every staff page and every staff
+ * action starts here; nothing staff-only may run before it returns an email.
+ */
+export async function currentStaff(): Promise<{
+  deps: QuoteDeps;
+  email: string;
+  meta: RequestMeta;
+} | null> {
+  const deps = getQuoteDeps();
+  if (!deps) return null;
+  const meta = await requestMeta();
+  const email = await getStaff(deps, staffEmails(), meta.headers);
+  return email ? { deps, email, meta } : null;
 }

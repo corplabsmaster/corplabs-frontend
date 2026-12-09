@@ -171,6 +171,44 @@
   .gate-notice{color:var(--fg)}
   .gate-error{color:var(--warning)}
   .gate-help{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+  /* ── Staff pages (not in the reference) ── */
+  &.staff{padding-bottom:72px}
+  &.staff .brand .ref{margin-left:4px}
+  .staff-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font:500 14px/1.4 var(--font-display);letter-spacing:0}
+  .staff-nav form{display:inline}
+  .staff-main{padding-top:40px}
+  .staff-main h1{font-size:clamp(26px,4vw,36px)}
+  .staff-main h2{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:0}
+  .staff-main th,.staff-main td{padding-left:0;padding-right:16px;text-align:left;vertical-align:top}
+  .staff-main th:first-child{color:var(--fg);font-weight:400}
+  .staff-main td{color:var(--fg-muted)}
+  .staff-actions{margin:24px 0 16px}
+  .staff-actions .gate-button,.staff-link .gate-button{display:inline-block;flex:none;text-decoration:none}
+  .staff-section{margin-top:16px}
+  .staff-section>.small{margin-top:6px}
+  .staff-section table{margin-top:16px}
+  .staff-removed th,.staff-removed td{color:var(--gray-300);text-decoration:line-through}
+  .staff-removed td:last-child{text-decoration:none}
+  .staff-link{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .staff-link .gate-input{flex:1;min-width:240px;margin-top:0;font-size:15px}
+  .staff-add{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+  .staff-add label,.staff-field label,.staff-label{display:block;color:var(--fg);font:600 14px/1.4 var(--font-display);letter-spacing:0}
+  .staff-dl{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:10px 20px;margin:16px 0 0}
+  .staff-dl dt{color:var(--gray-200);font:500 13px/1.6 var(--font-display);letter-spacing:0}
+  .staff-dl dd{margin:0;color:var(--fg)}
+  .staff-log th{white-space:nowrap}
+  .staff-form{display:grid;gap:16px;max-width:760px;margin-top:24px}
+  .staff-form fieldset{min-width:0;margin:0}
+  .staff-form legend,.staff-advanced summary{padding:0 8px;color:var(--primary-300);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+  .staff-advanced summary{padding:0}
+  .staff-advanced{border-bottom:1px solid var(--border)}
+  .staff-field{margin-top:18px}
+  .staff-field .small{margin-top:6px}
+  .staff-field textarea.gate-input{font-size:15px;font-weight:400;line-height:1.6;resize:vertical}
+  .staff-preset{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+  .staff-form>.gate-button{justify-self:start}
+  @media (max-width:640px){.staff-dl{grid-template-columns:minmax(0,1fr);gap:2px}.staff-dl dd{margin-bottom:10px}}
 }
 
 /*

@@ -103,7 +103,7 @@ async function findQuote(db: QuoteDb, token: string): Promise<QuoteRow | undefin
   return row;
 }
 
-async function findViewer(db: QuoteDb, quoteId: string, email: string) {
+export async function findViewer(db: QuoteDb, quoteId: string, email: string) {
   const [row] = await db
     .select()
     .from(quoteViewer)
@@ -189,6 +189,29 @@ async function deliverCode(
 
 /* ── Verifying a code ─────────────────────────────────────────────────────── */
 
+/** Spends the code and opens a session. `reason` is Better Auth's error code. */
+export async function signInWithCode(
+  deps: QuoteDeps,
+  email: string,
+  code: string
+): Promise<{ ok: true; setCookie: string | null } | { ok: false; reason: string }> {
+  try {
+    const { headers } = await deps.auth.api.signInEmailOTP({
+      body: { email, otp: code },
+      returnHeaders: true,
+    });
+    return { ok: true, setCookie: headers.get("set-cookie") };
+  } catch (error) {
+    const reason = (error as { body?: { code?: string } })?.body?.code ?? "error";
+    if (reason === "error") console.error("Quote sign-in failed unexpectedly:", error);
+    return { ok: false, reason };
+  }
+}
+
+export function isCode(input: string): boolean {
+  return new RegExp(`^\\d{${CODE_LENGTH}}$`).test(input);
+}
+
 export type VerifyCodeResult =
   | { status: "consent" }
   | { status: "invalid" }
@@ -207,7 +230,7 @@ export async function verifyCode(
 
   const email = normaliseEmail(input.email);
   const code = String(input.code ?? "").replace(/\s/g, "");
-  if (!email || !new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) return { status: "invalid" };
+  if (!email || !isCode(code)) return { status: "invalid" };
 
   const ipLimited = await overLimit(db, `verify:ip:${request.ip ?? "unknown"}`, LIMITS.verifyPerIp);
   const emailLimited = await overLimit(db, `verify:email:${email}`, LIMITS.verifyPerEmail);
@@ -220,19 +243,12 @@ export async function verifyCode(
     return { status: "invalid" };
   }
 
-  let setCookie: string | null;
-  try {
-    const { headers } = await deps.auth.api.signInEmailOTP({
-      body: { email, otp: code },
-      returnHeaders: true,
-    });
-    setCookie = headers.get("set-cookie");
-  } catch (error) {
-    const reason = (error as { body?: { code?: string } })?.body?.code ?? "error";
-    if (reason === "error") console.error("Quote sign-in failed unexpectedly:", error);
-    await logEvent(db, "code_failed", { quoteId: row.id, email, meta: { reason } }, request);
+  const signIn = await signInWithCode(deps, email, code);
+  if (!signIn.ok) {
+    await logEvent(db, "code_failed", { quoteId: row.id, email, meta: { reason: signIn.reason } }, request);
     return { status: "invalid" };
   }
+  const setCookie = signIn.setCookie;
 
   const now = new Date();
   await db

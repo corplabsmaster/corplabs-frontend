@@ -18,6 +18,17 @@ import {
   type QuoteRow,
   type RequestMeta,
 } from "@/lib/quote/service";
+import {
+  STAFF_SESSION_SECONDS,
+  addViewer,
+  getQuoteDetail,
+  getStaff,
+  listQuotes,
+  parseStaffEmails,
+  removeViewer,
+  requestStaffCode,
+  verifyStaffCode,
+} from "@/lib/quote/staff";
 
 /**
  * Runs against a real Postgres, because the behaviour under test (single-use
@@ -268,5 +279,100 @@ describe.skipIf(!url)("quote service", () => {
       from()
     );
     expect(bad.status).toBe("invalid");
+  });
+
+  /* ── Staff ──────────────────────────────────────────────────────────────── */
+
+  const STAFF = parseStaffEmails("Lee@corplabs.test, may@corplabs.test");
+
+  async function staffCode(email: string): Promise<string | null> {
+    const before = outbox.length;
+    const result = await requestStaffCode(deps, STAFF, { email }, from());
+    expect(result.status).toBe("accepted");
+    if (result.status === "accepted") await result.deliver();
+    const mail = outbox[before];
+    return mail ? /(\d{6})/.exec(mail.subject)![1] : null;
+  }
+
+  async function staffSignIn(email: string): Promise<Headers> {
+    const code = await staffCode(email);
+    const result = await verifyStaffCode(deps, STAFF, { email, code }, from());
+    expect(result.status).toBe("ok");
+    return new Headers({ cookie: result.status === "ok" ? result.setCookie!.split(";")[0] : "" });
+  }
+
+  it("only allowlisted emails get a staff code, with the same result for all", async () => {
+    expect(await staffCode("lee@corplabs.test")).toMatch(/^\d{6}$/);
+    expect(await staffCode("stranger@else.test")).toBeNull();
+    // A client's viewer is not staff.
+    expect(await staffCode("ana@client.test")).toBeNull();
+    expect(outbox).toHaveLength(1);
+  });
+
+  it("a staff session passes the staff gate; nobody else does", async () => {
+    const headers = await staffSignIn("LEE@corplabs.test");
+    expect(await getStaff(deps, STAFF, headers)).toBe("lee@corplabs.test");
+    expect(await getStaff(deps, STAFF, new Headers())).toBeNull();
+    // A viewer's session is a real session, but not a staff one.
+    const viewer = await signIn(a, "ana@client.test");
+    expect(await getStaff(deps, STAFF, viewer)).toBeNull();
+    // Taken off the allowlist: out on the next request.
+    expect(await getStaff(deps, parseStaffEmails("may@corplabs.test"), headers)).toBeNull();
+    expect(await getStaff(deps, parseStaffEmails(undefined), headers)).toBeNull();
+  });
+
+  it("a staff session is honoured for 12 hours", async () => {
+    const headers = await staffSignIn("lee@corplabs.test");
+    const at = (seconds: number) => new Date(Date.now() + seconds * 1000);
+    expect(await getStaff(deps, STAFF, headers, at(STAFF_SESSION_SECONDS - 60))).not.toBeNull();
+    expect(await getStaff(deps, STAFF, headers, at(STAFF_SESSION_SECONDS + 60))).toBeNull();
+  });
+
+  it("a wrong or unlisted staff code fails", async () => {
+    const code = (await staffCode("lee@corplabs.test"))!;
+    const wrong = code === "000000" ? "111111" : "000000";
+    const bad = await verifyStaffCode(deps, STAFF, { email: "lee@corplabs.test", code: wrong }, from());
+    expect(bad.status).toBe("invalid");
+    // A viewer's valid code does not open the staff side.
+    const viewerCode = await codeFor(a, "ana@client.test");
+    const notStaff = await verifyStaffCode(deps, STAFF, { email: "ana@client.test", code: viewerCode }, from());
+    expect(notStaff.status).toBe("invalid");
+  });
+
+  it("staff can add a viewer, who can then sign in", async () => {
+    expect(await codeFor(a, "new@client.test")).toBeNull();
+    expect(await addViewer(db, { quoteId: a.id, email: " New@Client.test", by: "lee@corplabs.test" }, from())).toBe("ok");
+    expect(await addViewer(db, { quoteId: a.id, email: "new@client.test", by: "lee@corplabs.test" }, from())).toBe("exists");
+    expect(await addViewer(db, { quoteId: a.id, email: "nope", by: "lee@corplabs.test" }, from())).toBe("invalid");
+    const headers = await signIn(a, "new@client.test");
+    expect((await getAccess(deps, { token: a.token, headers })).state).toBe("open");
+    const [added] = await events(a.id, "viewer_added");
+    expect(added.meta).toEqual({ by: "lee@corplabs.test" });
+  });
+
+  it("staff can remove a viewer; adding them back needs consent again", async () => {
+    const headers = await signIn(a, "ana@client.test");
+    const by = "lee@corplabs.test";
+    expect(await removeViewer(db, { quoteId: a.id, email: "ana@client.test", by }, from())).toBe("ok");
+    expect((await getAccess(deps, { token: a.token, headers })).state).toBe("gate");
+    expect(await removeViewer(db, { quoteId: a.id, email: "ana@client.test", by }, from())).toBe("missing");
+    expect(await events(a.id, "viewer_removed")).toHaveLength(1);
+
+    expect(await addViewer(db, { quoteId: a.id, email: "ana@client.test", by }, from())).toBe("ok");
+    // The old session is still valid, but the consent was reset.
+    expect((await getAccess(deps, { token: a.token, headers })).state).toBe("gate");
+    const again = await signIn(a, "ana@client.test");
+    expect((await getAccess(deps, { token: a.token, headers: again })).state).toBe("open");
+  });
+
+  it("lists quotes with viewer counts and reads one with its log", async () => {
+    await removeViewer(db, { quoteId: a.id, email: "ben@client.test", by: "x" }, from());
+    const list = await listQuotes(db);
+    expect(list).toHaveLength(2);
+    expect(list.find((r) => r.quote.id === a.id)!.viewers).toBe(1);
+    const detail = (await getQuoteDetail(db, a.id))!;
+    expect(detail.viewers).toHaveLength(2);
+    expect(detail.events.map((e) => e.type)).toContain("created");
+    expect(await getQuoteDetail(db, "not-a-uuid")).toBeNull();
   });
 });

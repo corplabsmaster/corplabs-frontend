@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { quoteGate as copy } from "@/data/quote/gate";
+import { quoteGate, staffGate, type GateCopy } from "@/data/quote/gate";
 import { fill } from "@/lib/quote/format";
 import { GATE_START, type GateState } from "./gate-state";
 
 type Action = (state: GateState, formData: FormData) => Promise<GateState>;
 
 interface Props {
+  /** "viewer" asks for the confidentiality tick; "staff" does not. */
+  variant?: "viewer" | "staff";
   requestCode: Action;
   verifyCode: Action;
 }
@@ -17,7 +19,8 @@ interface Props {
  * tick. It knows nothing about the quote — it is rendered identically for a
  * real link and a mistyped one — and the server actions do every check.
  */
-export function QuoteGate({ requestCode, verifyCode }: Props) {
+export function QuoteGate({ variant = "viewer", requestCode, verifyCode }: Props) {
+  const copy: GateCopy = variant === "staff" ? staffGate : quoteGate;
   const [sent, request, requesting] = useActionState(requestCode, GATE_START);
   const onCode = sent.step === "code";
 
@@ -65,7 +68,7 @@ export function QuoteGate({ requestCode, verifyCode }: Props) {
           ) : (
             <>
               {/* Keyed by the request, so a new code starts with a clean form. */}
-              <CodeStep key={sent.sentAt} email={sent.email} verifyCode={verifyCode} />
+              <CodeStep key={sent.sentAt} copy={copy} email={sent.email} verifyCode={verifyCode} />
               <form className="gate-form gate-links" action={request}>
                 <input type="hidden" name="email" value={sent.email} />
                 <button className="gate-link" type="submit" disabled={requesting}>
@@ -84,7 +87,7 @@ export function QuoteGate({ requestCode, verifyCode }: Props) {
   );
 }
 
-function CodeStep({ email, verifyCode }: { email: string; verifyCode: Action }) {
+function CodeStep({ copy, email, verifyCode }: { copy: GateCopy; email: string; verifyCode: Action }) {
   const [checked, verify, verifying] = useActionState(verifyCode, GATE_START);
   return (
     <form className="gate-form" action={verify}>
@@ -106,10 +109,12 @@ function CodeStep({ email, verifyCode }: { email: string; verifyCode: Action }) 
           autoFocus
         />
       </label>
-      <label className="gate-consent">
-        <input type="checkbox" name="consent" value="yes" />
-        <span>{copy.consent}</span>
-      </label>
+      {copy.consent && (
+        <label className="gate-consent">
+          <input type="checkbox" name="consent" value="yes" />
+          <span>{copy.consent}</span>
+        </label>
+      )}
       {checked.error && (
         <p className="small gate-error" role="alert">
           {copy.errors[checked.error]}

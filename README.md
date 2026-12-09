@@ -122,6 +122,9 @@ page is a port of [`docs/reference/fee-calculator.html`](docs/reference/fee-calc
 - **Storage** is Postgres through Drizzle (`lib/quote/db/schema.ts`). After a
   schema change run `npm run db:generate` and commit the new file in
   `drizzle/`. `npm run build` applies pending migrations first.
+- **Staff** create quotes, add or remove viewers and read each quote's log at
+  `/staff`. Only emails in `STAFF_EMAILS` can sign in (`getStaff()` in
+  `lib/quote/staff.ts`, checked by every page and action).
 - **No analytics** load on `/q` or `/staff` (`lib/private-routes.ts`): the
   address is a secret and GA would record it.
 
@@ -138,7 +141,8 @@ Tests: `npm test` covers the arithmetic against the reference figures. The
 sign-in and gate tests need a throwaway Postgres
 (`QUOTE_TEST_DATABASE_URL=… npm test`; its public schema is dropped).
 `scripts/quote-e2e.mjs` drives a real browser through sign-in and compares
-every figure with the reference file.
+every figure with the reference file; `scripts/quote-staff-e2e.mjs` does the
+same for the staff pages.
 
 ## Blog (Keystatic)
 
