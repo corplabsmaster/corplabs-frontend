@@ -105,6 +105,41 @@ notion.so/profile/integrations, share each database with it, set the env vars):
   board query and the JD bodies carry that tag, so one call covers the
   homepage, `/careers` and every role page.
 
+## Client quotes
+
+After a consultation, a lead is sent a private fee calculator at
+`/q/<token>`. The plan and its decisions are in
+[`docs/plans/quote-calculator-v1.md`](docs/plans/quote-calculator-v1.md); the
+page is a port of [`docs/reference/fee-calculator.html`](docs/reference/fee-calculator.html).
+
+- **Sign-in** is by email plus a one-time code, sent only to emails on that
+  quote's viewer list. Nothing about a quote is in the response until
+  `getAccess()` in `lib/quote/service.ts` says so; that one function is the
+  gate, and it runs on every request.
+- **Pricing rules** live in `lib/quote/rules/v1.ts` and the matching copy in
+  `data/quote/v1.ts`. Each quote stores a snapshot of its rules and renders
+  only from it. Never edit a `v1` file once a quote is out: add `v2`.
+- **Storage** is Postgres through Drizzle (`lib/quote/db/schema.ts`). After a
+  schema change run `npm run db:generate` and commit the new file in
+  `drizzle/`. `npm run build` applies pending migrations first.
+- **No analytics** load on `/q` or `/staff` (`lib/private-routes.ts`): the
+  address is a secret and GA would record it.
+
+Env vars are described in `.env.example`. Locally:
+
+```sh
+export DATABASE_URL=postgres://… BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+npm run db:migrate
+npm run quote:seed -- you@example.com   # prints /q/<token>
+npm run dev                             # codes are printed to this console
+```
+
+Tests: `npm test` covers the arithmetic against the reference figures. The
+sign-in and gate tests need a throwaway Postgres
+(`QUOTE_TEST_DATABASE_URL=… npm test`; its public schema is dropped).
+`scripts/quote-e2e.mjs` drives a real browser through sign-in and compares
+every figure with the reference file.
+
 ## Blog (Keystatic)
 
 Posts live in `content/posts/` as Markdoc files — every edit is a commit, and

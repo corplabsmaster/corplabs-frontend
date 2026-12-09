@@ -2,7 +2,7 @@
   "name": "@corplabs/corplabs-frontend",
   "private": true,
   "version": "2.0.0",
-  "description": "Corplabs marketing site — corplabs.co",
+  "description": "Corplabs marketing site \u2014 corplabs.co",
   "author": "Corplabs Engineering Force",
   "license": "corplabs.co all rights reserved",
   "repository": "https://github.com/corplabs-co/corplabs-frontend",
@@ -11,11 +11,14 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run db:migrate && next build",
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/quote-db.ts migrate",
+    "quote:seed": "tsx scripts/quote-db.ts seed"
   },
   "dependencies": {
     "@keystatic/core": "^0.6.8",

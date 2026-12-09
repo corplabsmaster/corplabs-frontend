@@ -29,7 +29,7 @@ Repo points the build must handle:
 | --- | --- |
 | `/q/[token]` | Gate, calculator or expired screen. Dynamic, `no-store`, noindex. |
 | `/staff/quotes`, `/new`, `/[id]` | List; create; viewers, log, reopen, copy link. |
-| `/api/auth/[...all]` | Better Auth handler. |
+| ~~`/api/auth/[...all]`~~ | Not built; see section 8. |
 
 Viewer actions are server actions: request code, verify code with consent, request more time, start discovery. `robots.ts` disallows `/q/` and `/staff/`; the sitemap lists fixed paths, so nothing to remove.
 
@@ -91,10 +91,19 @@ End to end (Playwright on a preview, email captured):
 - Staff sign in by email code, limited to a `STAFF_EMAILS` allowlist.
 - Codes are sent from `quotes@corplabs.co`. Someone must still add the DNS records.
 
-## 8. Open questions
+- Client-specific training and allowance copy: neutral defaults, with a per-quote override (`copy_overrides`). The form field for it comes with the staff form in phase 2.
+- Reopening restarts the window with the same number of days, editable at reopen.
+- Unlisted emails stay in the log. The privacy page says so.
+- Staff notifications go to one shared inbox, set by an env var, plus the log.
 
-1. **Client-specific training and allowance copy.** Recommend neutral defaults, plus an optional "Advanced" section in the form to override per quote.
-2. **Where do notifications go?** Recommend one shared inbox, plus the log. Which address?
-3. **Does reopening restart the window?** Recommend yes, same number of days, editable at reopen.
-4. **Unlisted emails in the log.** Recommend keeping them, since they show a forwarded link. Add a line to the privacy page.
-5. **Better Auth fit.** If its OTP plugin fights the uniform-response or per-quote checks in phase 1, fall back to our own small OTP table and keep Better Auth for sessions.
+## 8. Changes made while building phase 1
+
+- **No `/api/auth` route.** Better Auth is called only from our own server actions. A public auth endpoint would let a caller skip the viewer-list check, the consent tick, the rate limits and the log.
+- **Consent is logged when the code verifies**, not before. An acceptance tied to a successful sign-in is the record worth keeping; an attempt without the tick is refused before the code is looked at.
+- **The build applies migrations** (`npm run db:migrate`), and does nothing where `DATABASE_URL` is unset.
+- **Middleware skips `/q` and `/staff`**, so they get no currency cookie.
+
+## 9. Still open
+
+- The address of the shared inbox for staff notifications (needed in phase 3).
+- DNS records for `quotes@corplabs.co` on Resend (needed before the phase 1 gate).

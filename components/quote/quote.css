@@ -1,0 +1,181 @@
+/*
+ * Styles for the private quote pages, ported rule for rule from
+ * docs/reference/fee-calculator.html. Everything is nested under .quote so the
+ * reference's element selectors (table, details, h2…) cannot reach the
+ * marketing site, and so the page keeps its own dark palette whatever theme
+ * the visitor chose there. Unlayered on purpose: it outranks Tailwind's
+ * preflight, which lives in @layer base.
+ */
+.quote {
+  &{--black-950:#060226;--black-900:#0b0b20;--white-100:#fff;--gray-200:#a6acd1;--gray-300:#858bbe;--primary-300:#9273ff;--primary-400:#733fff;--primary-500:#5605ff;--primary-600:#5300ea;--primary-950:#220066;--gradient-1:#8ad5ff;--gradient-2:#e0aeff;--warning:#ffc857;
+  --bg:var(--black-950);--bg-elevated:var(--black-900);--fg:var(--white-100);--fg-muted:var(--gray-200);--border:rgba(255,255,255,.14);--font-display:var(--font-inter),"Inter",system-ui,sans-serif;--font-body:var(--font-work-sans),"Work Sans",system-ui,sans-serif;--radius-md:10px;color-scheme:dark}
+  *{box-sizing:border-box}
+  &{min-height:100vh;margin:0;background:var(--bg);color:var(--fg-muted);font:300 16px/1.75 var(--font-body);letter-spacing:.01em}
+  h1,h2,h3{margin:0;color:var(--fg);font-family:var(--font-display);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+  p{margin:0}
+  a{color:var(--primary-300)}
+  .wrap{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+  .sec{padding-top:56px}
+  .eyebrow{color:var(--primary-300);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+  .fig{color:var(--fg);font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+  .small{font-size:14px;line-height:1.6}
+  .card{padding:24px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-elevated)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :focus-visible{outline:2px solid var(--primary-300);outline-offset:2px}
+  @media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.sec{padding-top:44px}.card{padding:20px 16px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-top:20px}
+  .brand{display:flex;align-items:center;gap:12px;color:var(--fg);font:600 17px/1 var(--font-display);letter-spacing:0}
+  .brand img{display:block;width:40px;height:40px}
+  .ref{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid rgba(255,200,87,.55);border-radius:999px;background:rgba(255,200,87,.08);color:var(--warning);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+  .ref::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--warning)}
+  .refs{display:flex;flex-wrap:wrap;gap:8px}
+  .hero{padding-top:52px}
+  h1{margin-top:14px;font-size:clamp(32px,5.4vw,54px);line-height:1.15}
+  .grad{background:linear-gradient(90deg,var(--gradient-1),var(--gradient-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:58ch;margin-top:18px;font-size:18px}
+  .guide{max-width:64ch;margin-top:10px}
+  .guide b{color:var(--warning);font-weight:500}
+  @media (max-width:640px){.hero{padding-top:36px}.lead{font-size:16px}}
+
+  .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 44px;margin-top:36px}
+  .price label{display:block}
+  .step-note{margin-top:6px}
+  .field{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:8px 16px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg);transition:border-color .2s ease-in-out,box-shadow .2s ease-in-out}
+  .field:focus-within{border-color:var(--primary-300);box-shadow:0 0 0 3px rgba(86,5,255,.4)}
+  .field span{color:var(--gray-300);font:500 18px/1 var(--font-display);letter-spacing:0}
+  #amount{flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--fg);font:700 32px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  #amount:focus{outline:0}
+  .price input[type=range]{display:block;width:100%;margin:18px 0 2px;accent-color:var(--primary-300)}
+  .disc-fig{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin-top:12px;padding:8px 0}
+  .disc-fig .fig{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+  .ends{display:flex;justify-content:space-between;font-size:12px;font-weight:400;letter-spacing:.04em}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .presets button{display:inline-flex;align-items:baseline;gap:8px;padding:8px 16px;border:1.5px solid var(--primary-500);border-radius:999px;background:transparent;color:var(--fg);font:500 14px/1.4 var(--font-display);letter-spacing:0;cursor:pointer;transition:border-color .2s ease-in-out,background-color .2s ease-in-out}
+  .presets button:hover{border-color:var(--primary-400)}
+  .presets button[aria-pressed="true"]{background:var(--primary-500)}
+  .presets b{color:var(--gray-200);font-weight:500;font-variant-numeric:tabular-nums}
+  .presets button[aria-pressed="true"] b{color:var(--fg)}
+  .help{margin-top:12px}
+  .hint{margin-top:8px;color:var(--warning)}
+  .at{grid-column:1/-1;padding-top:20px;border-top:1px solid var(--border)}
+  .at dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0 0 12px}
+  .at dt{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+  .at dd{margin:4px 0 0;color:var(--fg);font:600 17px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .at .total{display:block;font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+  .at small{display:block;margin-top:2px;color:var(--fg-muted);font:300 13px/1.4 var(--font-body);letter-spacing:.01em}
+  @media (max-width:760px){.price{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:520px){.at dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.at dl>div:first-child{grid-column:1/-1}}
+
+  h2{font-size:clamp(24px,3.4vw,32px)}
+  .sec-lead{max-width:62ch;margin-top:10px}
+  .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px;margin-top:24px}
+  .opt{display:grid;grid-template-rows:subgrid;grid-row:span 6;align-content:start}
+  .opt.featured{border:1.5px solid transparent;background:linear-gradient(var(--primary-950),var(--primary-950)) padding-box,linear-gradient(135deg,var(--gradient-1),var(--gradient-2)) border-box}
+  .opt h3{margin-top:6px;font-size:22px;font-weight:600;line-height:1.3;letter-spacing:0}
+  .opt .desc{margin-top:8px;padding-bottom:20px}
+  .kv{padding-top:16px;border-top:1px solid var(--border)}
+  .kv+.kv{margin-top:16px}
+  .kv .k{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+  .kv .fig{display:block;margin-top:4px}
+  .kv .small{display:block;margin-top:4px}
+  .big{font-size:clamp(30px,3.3vw,38px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+  .mid{font-size:22px;font-weight:600;line-height:1.3}
+  @media (max-width:860px){.options{grid-template-columns:minmax(0,1fr)}.opt+.opt{margin-top:16px}}
+
+  .budget{margin-top:24px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:12px 0 12px 16px;border-top:1px solid var(--border);text-align:right;vertical-align:baseline;font-weight:300}
+  th:first-child,td:first-child{padding-left:0;text-align:left}
+  thead th,thead td{padding-top:0;border-top:0;vertical-align:bottom}
+  thead th span{display:block;color:var(--fg)}
+  td.fig{font-size:16px;font-weight:500}
+  tr.total>*{border-top:1.5px solid var(--primary-600)}
+  tr.total th{color:var(--fg);font:600 15px/1.6 var(--font-display);letter-spacing:0}
+  tr.total td.fig{font-weight:700}
+  .note{max-width:74ch;margin-top:16px}
+  @media (max-width:640px){th,td{padding-left:10px}td.fig{font-size:15px}}
+
+  .duo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+  .duo h3{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:0}
+  .duo .card>.small{margin-top:8px}
+  .duo table{margin-top:16px}
+  .sched td:first-child{width:28px;color:var(--primary-300);font:600 13px/1.9 var(--font-display);letter-spacing:0}
+  .sched th{padding-left:0;text-align:left}
+  .sched small,.pay small{display:block;margin-top:2px;color:var(--gray-300);font-size:13px;font-weight:400;line-height:1.5}
+  .duo .when{margin-top:28px}
+  .pay th{white-space:normal}
+  .pay td{white-space:nowrap}
+  .pay tr.total small{font-family:var(--font-body)}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--border)}
+  .facts dt{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+  .facts dd{margin:4px 0 0;color:var(--fg);font:600 17px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .facts small{display:block;color:var(--fg-muted);font:300 13px/1.4 var(--font-body)}
+  .share{display:inline-flex;align-items:center;gap:8px}
+  .bar{position:relative;width:56px;height:4px;overflow:hidden;border-radius:2px;background:var(--border)}
+  .bar i{position:absolute;inset:0 auto 0 0;width:var(--w,100%);background:linear-gradient(90deg,var(--gradient-1),var(--gradient-2));transition:width .2s ease-in-out}
+  @media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}}
+
+  .train th small{display:block;margin-top:2px;color:var(--gray-300);font-size:13px;font-weight:400}
+  .train tr.sub th{padding-top:20px;border-top:1px solid var(--border)}
+
+  .faq{max-width:860px}
+  .faq-group{margin-top:32px}
+  .faq-group>h3{color:var(--primary-300);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+  details{border-bottom:1px solid var(--border)}
+  .faq-group>h3+details{margin-top:6px}
+  summary{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;color:var(--fg);font:500 16px/1.5 var(--font-display);letter-spacing:0;list-style:none;cursor:pointer;transition:color .2s ease-in-out}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";flex:none;color:var(--primary-300);font:500 20px/1.2 var(--font-display)}
+  details[open]>summary::after{content:"\2212"}
+  summary:hover{color:var(--primary-300)}
+  .answer{max-width:72ch;padding-bottom:18px}
+  .answer p+p,.answer p+.scroll,.answer .scroll+p{margin-top:10px}
+  .answer table{max-width:520px}
+
+  .terms{display:grid;gap:10px;max-width:76ch;margin:20px 0 0;padding:0;list-style:none}
+  .terms li{position:relative;padding-left:20px}
+  .terms li::before{content:"";position:absolute;left:0;top:.78em;width:6px;height:6px;border-radius:50%;background:var(--primary-300)}
+  .foot{margin-top:64px;padding:28px 0;background:var(--primary-950);color:var(--gray-200)}
+  .foot b{color:var(--fg);font-weight:500}
+  .foot p+p{margin-top:8px}
+
+  &.quote-protected{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input{-webkit-user-select:text;user-select:text}
+  .wm{position:fixed;inset:0;z-index:40;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:50;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid rgba(255,200,87,.55);border-radius:var(--radius-md);background:var(--bg-elevated);color:var(--fg);font:500 14px/1.5 var(--font-display);letter-spacing:0;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s ease-in-out,transform .2s ease-in-out,visibility .2s}
+  .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+  /* ── Sign-in and expiry screens (not in the reference) ── */
+  &.gate{display:flex;flex-direction:column}
+  &.gate>.wrap{width:100%}
+  .gate-main{display:grid;flex:1;place-items:center;padding:40px 0 72px}
+  .gate-card{width:100%;max-width:480px}
+  .gate-card h1{margin-top:16px;font-size:clamp(26px,4vw,32px)}
+  .gate-card .lead{margin-top:12px;font-size:16px}
+  .gate-form{display:grid;gap:14px;margin-top:24px}
+  .gate-form label.eyebrow{display:block}
+  .gate-input{display:block;width:100%;margin-top:8px;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg);color:var(--fg);font:500 17px/1.4 var(--font-display);letter-spacing:0;transition:border-color .2s ease-in-out,box-shadow .2s ease-in-out}
+  .gate-input:focus{outline:0;border-color:var(--primary-300);box-shadow:0 0 0 3px rgba(86,5,255,.4)}
+  .gate-input.code{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3em}
+  .gate-consent{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid rgba(255,200,87,.55);border-radius:var(--radius-md);background:rgba(255,200,87,.08);color:var(--fg);font-size:14px;line-height:1.6;cursor:pointer}
+  .gate-consent input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--primary-300)}
+  .gate-button{padding:12px 20px;border:1.5px solid var(--primary-500);border-radius:999px;background:var(--primary-500);color:var(--fg);font:600 15px/1.4 var(--font-display);letter-spacing:0;cursor:pointer;transition:background-color .2s ease-in-out,border-color .2s ease-in-out}
+  .gate-button:hover{border-color:var(--primary-400);background:var(--primary-400)}
+  .gate-button:disabled{opacity:.6;cursor:default}
+  .gate-links{display:flex;flex-wrap:wrap;gap:6px 20px}
+  .gate-link{padding:0;border:0;background:transparent;color:var(--primary-300);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+  .gate-notice{color:var(--fg)}
+  .gate-error{color:var(--warning)}
+  .gate-help{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+}
+
+/*
+ * Printing is switched off while a quote is on screen. Scoped with :has() so
+ * no other page is affected. The message is the one string that lives in CSS:
+ * generated content cannot be read from the page's data.
+ */
+@media print{html:has(.quote-protected) body{background:#fff}html:has(.quote-protected) body>*{display:none!important}html:has(.quote-protected) body::after{content:"Confidential. This estimate cannot be printed.";display:block;padding:48px;color:#000;font:16px/1.5 sans-serif}}
