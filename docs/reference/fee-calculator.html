@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Project Fee Calculator</title>
+<meta name="claude:search" content="A Corplabs pricing calculator for the Sample Project system. Pick a discovery size and enter an estimated build price in ringgit to compare three ways of paying: buying with a licence, buying and owning the code, or a monthly plan with no development fee. It shows an estimated delivery time, a budget for each year, how the monthly fee is worked out, the price to buy later, optional training prices, and answers to common questions. Dark navy page with violet accents. Also called a software cost estimator or a subscription versus purchase calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Work+Sans:wght@300;400;500&display=swap">
+<style>
+/* Plan: Corplabs design system, dark shell. Navy-black page, elevated cards with hairline borders, Inter for headings and figures, Work Sans Light for copy. Violet is the accent; the cyan-to-lilac gradient marks only the project name, the featured option and the thin bars. Single theme, by brand. */
+:root{--black-950:#060226;--black-900:#0b0b20;--white-100:#fff;--gray-200:#a6acd1;--gray-300:#858bbe;--primary-300:#9273ff;--primary-400:#733fff;--primary-500:#5605ff;--primary-600:#5300ea;--primary-950:#220066;--gradient-1:#8ad5ff;--gradient-2:#e0aeff;--warning:#ffc857;
+--bg:var(--black-950);--bg-elevated:var(--black-900);--fg:var(--white-100);--fg-muted:var(--gray-200);--border:rgba(255,255,255,.14);--font-display:"Inter",system-ui,sans-serif;--font-body:"Work Sans",system-ui,sans-serif;--radius-md:10px;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg-muted);font:300 16px/1.75 var(--font-body);letter-spacing:.01em}
+h1,h2,h3{margin:0;color:var(--fg);font-family:var(--font-display);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+a{color:var(--primary-300)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:24px;padding-right:24px}
+.sec{padding-top:56px}
+.eyebrow{color:var(--primary-300);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.fig{color:var(--fg);font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+.small{font-size:14px;line-height:1.6}
+.card{padding:24px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-elevated)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--primary-300);outline-offset:2px}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.sec{padding-top:44px}.card{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-top:20px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--fg);font:600 17px/1 var(--font-display);letter-spacing:0}
+.brand img{display:block;width:40px;height:40px}
+.ref{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid rgba(255,200,87,.55);border-radius:999px;background:rgba(255,200,87,.08);color:var(--warning);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.ref::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--warning)}
+.refs{display:flex;flex-wrap:wrap;gap:8px}
+.hero{padding-top:52px}
+h1{margin-top:14px;font-size:clamp(32px,5.4vw,54px);line-height:1.15}
+.grad{background:linear-gradient(90deg,var(--gradient-1),var(--gradient-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:58ch;margin-top:18px;font-size:18px}
+.guide{max-width:64ch;margin-top:10px}
+.guide b{color:var(--warning);font-weight:500}
+@media (max-width:640px){.hero{padding-top:36px}.lead{font-size:16px}}
+</style>
+<header class="wrap top">
+  <div class="brand"><img src="corplabs-logo-neg.png" alt="" width="40" height="40">Corplabs</div>
+  <div class="refs">
+    <p class="ref conf" role="note"><span>Confidential · ID <span data-c="docId"></span></span></p>
+    <p class="ref" role="note">Reference only · Not a quotation</p>
+  </div>
+</header>
+<div class="wrap hero">
+  <p class="eyebrow">Prepared for <span data-c="client"></span> · <span data-c="date"></span></p>
+  <h1>Plan Your Budget for <span class="grad">&lt;<span data-c="project"></span>&gt;</span></h1>
+  <p class="lead">Pick your discovery and enter an estimated build price to compare three ways of paying, and see what to set aside for each.</p>
+  <p class="guide"><b>These figures are a guide.</b> The discovery fee is fixed before we start. We fix the build price at the end of discovery, and every figure here follows from the two.</p>
+</div>
+
+<style>
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 44px;margin-top:36px}
+.price label{display:block}
+.step-note{margin-top:6px}
+.field{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:8px 16px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg);transition:border-color .2s ease-in-out,box-shadow .2s ease-in-out}
+.field:focus-within{border-color:var(--primary-300);box-shadow:0 0 0 3px rgba(86,5,255,.4)}
+.field span{color:var(--gray-300);font:500 18px/1 var(--font-display);letter-spacing:0}
+#amount{flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--fg);font:700 32px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#amount:focus{outline:0}
+.price input[type=range]{display:block;width:100%;margin:18px 0 2px;accent-color:var(--primary-300)}
+.disc-fig{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin-top:12px;padding:8px 0}
+.disc-fig .fig{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+.ends{display:flex;justify-content:space-between;font-size:12px;font-weight:400;letter-spacing:.04em}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{display:inline-flex;align-items:baseline;gap:8px;padding:8px 16px;border:1.5px solid var(--primary-500);border-radius:999px;background:transparent;color:var(--fg);font:500 14px/1.4 var(--font-display);letter-spacing:0;cursor:pointer;transition:border-color .2s ease-in-out,background-color .2s ease-in-out}
+.presets button:hover{border-color:var(--primary-400)}
+.presets button[aria-pressed="true"]{background:var(--primary-500)}
+.presets b{color:var(--gray-200);font-weight:500;font-variant-numeric:tabular-nums}
+.presets button[aria-pressed="true"] b{color:var(--fg)}
+.help{margin-top:12px}
+.hint{margin-top:8px;color:var(--warning)}
+.at{grid-column:1/-1;padding-top:20px;border-top:1px solid var(--border)}
+.at dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0 0 12px}
+.at dt{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+.at dd{margin:4px 0 0;color:var(--fg);font:600 17px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0}
+.at .total{display:block;font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.at small{display:block;margin-top:2px;color:var(--fg-muted);font:300 13px/1.4 var(--font-body);letter-spacing:.01em}
+@media (max-width:760px){.price{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.at dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.at dl>div:first-child{grid-column:1/-1}}
+</style>
+<div class="wrap">
+  <div class="card price">
+    <div>
+      <label class="eyebrow" for="disc-range">Step 1 · Discovery</label>
+      <p class="small step-note">A fixed fee, agreed before we start. It does not change with the build.</p>
+      <p class="disc-fig"><span class="fig" id="disc-fee"></span><span id="disc-len"></span></p>
+      <input id="disc-range" type="range" min="1" max="12" step="1" value="3" aria-describedby="disc-help">
+      <div class="ends"><span id="disc-min"></span><span id="disc-max"></span></div>
+      <div class="presets" id="discs" role="group" aria-label="Common discovery lengths"></div>
+      <p class="small help"><span id="disc-help"></span> Discovery is <span data-rm="weeklyRate"></span> a week, with a minimum of <span data-rm="discLight"></span>.</p>
+    </div>
+    <div>
+      <label class="eyebrow" for="amount">Step 2 · Estimated build</label>
+      <p class="small step-note">Our estimate for now. We fix it at the end of discovery.</p>
+      <div class="field"><span aria-hidden="true">RM</span><input id="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="amount-help amount-hint"></div>
+      <input id="amount-range" type="range" min="30000" max="288000" step="1000" value="38000" aria-label="Estimated build, slider">
+      <div class="ends"><span id="range-min"></span><span id="range-max"></span></div>
+      <div class="presets" id="presets" role="group" aria-label="Our build estimates so far"></div>
+      <p class="small help" id="amount-help"></p>
+      <p class="small hint" id="amount-hint" role="status" hidden></p>
+    </div>
+    <div class="at">
+      <dl>
+        <div><dt>Price of your system</dt><dd><span class="total" id="at-price"></span><small id="at-price-how"></small></dd></div>
+        <div><dt>Build time</dt><dd><span id="at-build-w"></span><small id="at-build-after"></small></dd></div>
+        <div><dt>Ready in</dt><dd><span id="at-ready"></span><small>from the start of discovery</small></dd></div>
+      </dl>
+      <p class="small">Timings assume one continuous build and are confirmed at discovery. The minimum build is <span data-rm="minBuild"></span>, however small the scope.</p>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+
+<style>
+h2{font-size:clamp(24px,3.4vw,32px)}
+.sec-lead{max-width:62ch;margin-top:10px}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px;margin-top:24px}
+.opt{display:grid;grid-template-rows:subgrid;grid-row:span 6;align-content:start}
+.opt.featured{border:1.5px solid transparent;background:linear-gradient(var(--primary-950),var(--primary-950)) padding-box,linear-gradient(135deg,var(--gradient-1),var(--gradient-2)) border-box}
+.opt h3{margin-top:6px;font-size:22px;font-weight:600;line-height:1.3;letter-spacing:0}
+.opt .desc{margin-top:8px;padding-bottom:20px}
+.kv{padding-top:16px;border-top:1px solid var(--border)}
+.kv+.kv{margin-top:16px}
+.kv .k{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+.kv .fig{display:block;margin-top:4px}
+.kv .small{display:block;margin-top:4px}
+.big{font-size:clamp(30px,3.3vw,38px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.mid{font-size:22px;font-weight:600;line-height:1.3}
+@media (max-width:860px){.options{grid-template-columns:minmax(0,1fr)}.opt+.opt{margin-top:16px}}
+</style>
+<section class="wrap sec" aria-labelledby="opt-h">
+  <h2 id="opt-h">Three Ways to Pay</h2>
+  <p class="sec-lead">Each option covers the same system. They differ in when you pay and what you hold at the end.</p>
+  <div class="options">
+    <article class="card opt">
+      <p class="eyebrow">Option 1</p>
+      <h3>Buy With a Licence</h3>
+      <p class="desc">You pay for development. We keep the source code, and you hold a permanent licence to use the system.</p>
+      <div class="kv"><p class="k">Development fee</p><span class="fig big" id="o1-dev"></span><span class="small" id="o1-how"></span></div>
+      <div class="kv"><p class="k">Then each month</p><span class="fig mid" id="o1-month"></span><span class="small">for support, plus hosting and AI at cost</span></div>
+      <div class="kv"><p class="k">Budget for the first year</p><span class="fig mid" id="o1-first"></span><span class="small">development fee plus 12 months</span></div>
+    </article>
+    <article class="card opt">
+      <p class="eyebrow">Option 2</p>
+      <h3>Buy and Own the Code</h3>
+      <p class="desc">You pay for development plus 30% of the build cost. All source code and IP pass to you.</p>
+      <div class="kv"><p class="k">Development fee</p><span class="fig big" id="o2-dev"></span><span class="small" id="o2-how"></span></div>
+      <div class="kv"><p class="k">Then each month</p><span class="fig mid" id="o2-month"></span><span class="small">for support, plus hosting and AI at cost</span></div>
+      <div class="kv"><p class="k">Budget for the first year</p><span class="fig mid" id="o2-first"></span><span class="small">development fee plus 12 months</span></div>
+    </article>
+    <article class="card opt featured">
+      <p class="eyebrow">Option 3</p>
+      <h3>Monthly Plan</h3>
+      <p class="desc">You pay nothing for development. A monthly fee starts when the system goes live, and we own and run the software.</p>
+      <div class="kv"><p class="k">Development fee</p><span class="fig big">RM 0</span><span class="small">we fund discovery and the build</span></div>
+      <div class="kv"><p class="k">Then each month</p><span class="fig mid" id="o3-month"></span><span class="small" id="o3-how"></span><span class="small" id="o3-deposit"></span></div>
+      <div class="kv"><p class="k">Budget for the first year</p><span class="fig mid" id="o3-first"></span><span class="small">12 months of the fee</span></div>
+    </article>
+  </div>
+</section>
+
+<style>
+.budget{margin-top:24px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 0 12px 16px;border-top:1px solid var(--border);text-align:right;vertical-align:baseline;font-weight:300}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+thead th,thead td{padding-top:0;border-top:0;vertical-align:bottom}
+thead th span{display:block;color:var(--fg)}
+td.fig{font-size:16px;font-weight:500}
+tr.total>*{border-top:1.5px solid var(--primary-600)}
+tr.total th{color:var(--fg);font:600 15px/1.6 var(--font-display);letter-spacing:0}
+tr.total td.fig{font-weight:700}
+.note{max-width:74ch;margin-top:16px}
+@media (max-width:640px){th,td{padding-left:10px}td.fig{font-size:15px}}
+</style>
+<section class="wrap sec" aria-labelledby="bud-h">
+  <h2 id="bud-h">Budget by Year</h2>
+  <p class="sec-lead">What to set aside under each option, year by year from go-live. All figures are in RM.</p>
+  <div class="card budget">
+    <div class="scroll">
+      <table>
+        <thead><tr><td></td><th scope="col" class="eyebrow">Option 1<span>Licence</span></th><th scope="col" class="eyebrow">Option 2<span>Own the code</span></th><th scope="col" class="eyebrow">Option 3<span>Monthly plan</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Development fee</th><td class="fig" id="b1-dev"></td><td class="fig" id="b2-dev"></td><td class="fig">0</td></tr>
+          <tr><th scope="row">Year 1</th><td class="fig" id="b1-y1"></td><td class="fig" id="b2-y1"></td><td class="fig" id="b3-y1"></td></tr>
+          <tr><th scope="row">Year 2</th><td class="fig" id="b1-y2"></td><td class="fig" id="b2-y2"></td><td class="fig" id="b3-y2"></td></tr>
+          <tr><th scope="row">Year 3</th><td class="fig" id="b1-y3"></td><td class="fig" id="b2-y3"></td><td class="fig" id="b3-y3"></td></tr>
+          <tr><th scope="row">Year 4</th><td class="fig" id="b1-y4"></td><td class="fig" id="b2-y4"></td><td class="fig" id="b3-y4"></td></tr>
+          <tr><th scope="row">Year 5</th><td class="fig" id="b1-y5"></td><td class="fig" id="b2-y5"></td><td class="fig" id="b3-y5"></td></tr>
+          <tr class="total"><th scope="row">Total, first 3 years</th><td class="fig" id="b1-t3"></td><td class="fig" id="b2-t3"></td><td class="fig" id="b3-t3"></td></tr>
+          <tr class="total"><th scope="row">Total, first 5 years</th><td class="fig" id="b1-t5"></td><td class="fig" id="b2-t5"></td><td class="fig" id="b3-t5"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note small">Options 1 and 2 count support at <span class="fig" id="n-support"></span> a month. Hosting and AI are charged at cost on top. The monthly plan includes them, within its allowances. Over the first 3 years the monthly plan costs about the same as option 1, with nothing paid for development.</p>
+</section>
+
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+.duo h3{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:0}
+.duo .card>.small{margin-top:8px}
+.duo table{margin-top:16px}
+.sched td:first-child{width:28px;color:var(--primary-300);font:600 13px/1.9 var(--font-display);letter-spacing:0}
+.sched th{padding-left:0;text-align:left}
+.sched small,.pay small{display:block;margin-top:2px;color:var(--gray-300);font-size:13px;font-weight:400;line-height:1.5}
+.duo .when{margin-top:28px}
+.pay th{white-space:normal}
+.pay td{white-space:nowrap}
+.pay tr.total small{font-family:var(--font-body)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--border)}
+.facts dt{color:var(--gray-200);font:500 13px/1.4 var(--font-display);letter-spacing:0}
+.facts dd{margin:4px 0 0;color:var(--fg);font:600 17px/1.4 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:0}
+.facts small{display:block;color:var(--fg-muted);font:300 13px/1.4 var(--font-body)}
+.share{display:inline-flex;align-items:center;gap:8px}
+.bar{position:relative;width:56px;height:4px;overflow:hidden;border-radius:2px;background:var(--border)}
+.bar i{position:absolute;inset:0 auto 0 0;width:var(--w,100%);background:linear-gradient(90deg,var(--gradient-1),var(--gradient-2));transition:width .2s ease-in-out}
+@media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap sec" aria-labelledby="plan-h">
+  <h2 id="plan-h">Inside the Monthly Plan</h2>
+  <p class="sec-lead">How we work out the monthly fee, and what it costs to buy the system later.</p>
+  <div class="duo">
+    <div class="card">
+      <h3>How the Monthly Fee Is Worked Out</h3>
+      <table class="sched" aria-label="How the monthly fee is made up">
+        <tbody>
+          <tr><td>A</td><th scope="row">Paying for the system: its price spread over 36 months, with no interest<small id="line-a-how"></small></th><td class="fig" id="line-a"></td></tr>
+          <tr><td>B</td><th scope="row">Running it: hosting, backups, updates, 8 hours of support and the AI allowance<small id="line-b-how"></small></th><td class="fig" id="line-b"></td></tr>
+          <tr class="total"><td></td><th scope="row">Monthly fee, A plus B</th><td class="fig" id="line-total"></td></tr>
+        </tbody>
+      </table>
+      <h3 class="when">What You Pay, and When</h3>
+      <table class="pay" aria-label="What you pay, and when">
+        <tbody>
+          <tr><th scope="row">At signing<small id="dep-note"></small></th><td class="fig" id="dep"></td></tr>
+          <tr><th scope="row"><span id="pay-free"></span><small>already covered by the payment at signing</small></th><td class="fig">Nothing</td></tr>
+          <tr><th scope="row" id="pay-term"></th><td class="fig"><span id="pay-fee"></span> a month</td></tr>
+          <tr><th scope="row">From month 37<small>line A is paid off and replaced by <span id="use-line"></span> a month for continued use</small></th><td class="fig"><span id="fee-after"></span> a month</td></tr>
+          <tr class="total"><th scope="row">Total over the first 36 months<small id="pay-total-how"></small></th><td class="fig" id="pay-total"></td></tr>
+        </tbody>
+      </table>
+      <p class="small">The minimum term is 36 months from go-live.</p>
+    </div>
+    <div class="card">
+      <h3>Buying Later</h3>
+      <p class="small">You can move from the monthly plan to a permanent licence at any time. The price falls the longer the plan has run.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col" class="eyebrow">When you buy</th><th scope="col" class="eyebrow">Share of price</th><th scope="col" class="eyebrow">Price</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">At the start</th><td><span class="share"><span class="bar" id="bar-0" aria-hidden="true"><i></i></span><span class="fig" id="sh-0"></span></span></td><td class="fig" id="bo-0"></td></tr>
+            <tr><th scope="row">After 1 year</th><td><span class="share"><span class="bar" id="bar-12" aria-hidden="true"><i></i></span><span class="fig" id="sh-12"></span></span></td><td class="fig" id="bo-12"></td></tr>
+            <tr><th scope="row">After 2 years</th><td><span class="share"><span class="bar" id="bar-24" aria-hidden="true"><i></i></span><span class="fig" id="sh-24"></span></span></td><td class="fig" id="bo-24"></td></tr>
+            <tr><th scope="row">After 3 years or later</th><td><span class="share"><span class="bar" id="bar-36" aria-hidden="true"><i></i></span><span class="fig" id="sh-36"></span></span></td><td class="fig" id="bo-36"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">After buying, the monthly cost is <span class="fig" id="n-support-later"></span> for support, plus hosting and AI at cost. Ownership of the source code is quoted separately.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.train th small{display:block;margin-top:2px;color:var(--gray-300);font-size:13px;font-weight:400}
+.train tr.sub th{padding-top:20px;border-top:1px solid var(--border)}
+</style>
+<section class="wrap sec" aria-labelledby="train-h">
+  <h2 id="train-h">Training and Rollout</h2>
+  <p class="sec-lead">Each stage comes with launch training. Everything after that is optional: you can train your own team from the launch session and the guide, or book more from us by the hour.</p>
+  <div class="card budget">
+    <div class="scroll">
+      <table class="train">
+        <thead><tr><th scope="col" class="eyebrow">Training</th><th scope="col" class="eyebrow">Price</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Launch training, each stage<small>One live session of up to 2 hours for your team, and a short user guide</small></th><td class="fig">Included</td></tr>
+          <tr class="sub"><th scope="colgroup" colspan="2" class="eyebrow">Optional, only if you want it</th></tr>
+          <tr><th scope="row">Extra session, online<small>Up to 2 hours for any team or topic</small></th><td class="fig" data-rm="train2"></td></tr>
+          <tr><th scope="row">Half day at your office<small>4 hours, hands-on with your own projects</small></th><td class="fig" data-rm="train4"></td></tr>
+          <tr><th scope="row">Full day at your office<small>8 hours, hands-on with your own projects</small></th><td class="fig" data-rm="train8"></td></tr>
+          <tr><th scope="row">Session for consultants or clients<small>One hour online for outside users, with a one-page guide</small></th><td class="fig" data-rm="hourly"></td></tr>
+          <tr><th scope="row">Loading your existing projects<small>We set up your current projects and records in the system</small></th><td class="fig">Quoted</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note small">You do not have to buy any extra training. If you do, it is <span data-rm="hourly"></span> an hour, the same rate as extra support, under all three options. On-site prices cover the Klang Valley, and travel beyond it is charged at cost.</p>
+</section>
+
+<style>
+.faq{max-width:860px}
+.faq-group{margin-top:32px}
+.faq-group>h3{color:var(--primary-300);font:600 12px/1.4 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+details{border-bottom:1px solid var(--border)}
+.faq-group>h3+details{margin-top:6px}
+summary{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;color:var(--fg);font:500 16px/1.5 var(--font-display);letter-spacing:0;list-style:none;cursor:pointer;transition:color .2s ease-in-out}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;color:var(--primary-300);font:500 20px/1.2 var(--font-display)}
+details[open]>summary::after{content:"\2212"}
+summary:hover{color:var(--primary-300)}
+.answer{max-width:72ch;padding-bottom:18px}
+.answer p+p,.answer p+.scroll,.answer .scroll+p{margin-top:10px}
+.answer table{max-width:520px}
+</style>
+<section class="wrap sec" aria-labelledby="faq-h">
+  <h2 id="faq-h">Questions You May Ask</h2>
+  <p class="sec-lead">Short answers to what clients usually ask before choosing. Open any question to read it.</p>
+  <div class="faq">
+
+    <div class="faq-group">
+      <h3>The Price</h3>
+      <details open>
+        <summary>How do you set the price of our system?</summary>
+        <div class="answer"><p>The price has two parts. The discovery fee is fixed and agreed before we start. The build is priced from the scope, module by module: discovery ends with a written scope and a price for each module, with the effort in days. The same price applies to all three options.</p></div>
+      </details>
+      <details>
+        <summary>How is the discovery fee set, and how much should we prepare?</summary>
+        <div class="answer"><p>By how much there is to map: the workflows, teams and systems involved. We agree it with you before discovery starts, so you know the figure before you commit. It is <span data-rm="weeklyRate"></span> a week, with a minimum of <span data-rm="discLight"></span>. That makes <span data-rm="discLight"></span> for <span data-c="lightWeeks"></span> covering one workflow and one team, and <span data-rm="discDefault"></span> for the <span data-c="defaultWeeks"></span> the scope in our estimate needs. A wider scope needs a longer discovery at the same weekly rate, for example <span data-rm="discLong"></span> for <span data-c="longWeeks"></span>.</p></div>
+      </details>
+      <details>
+        <summary>What if the build turns out smaller or bigger than today's estimate?</summary>
+        <div class="answer"><p>The discovery fee stays as agreed. It never changes with the result. The build is priced from the scope that discovery finds, so it can land below or above the figure you enter here. It cannot go above the cap we have given you, and the minimum build is <span data-rm="minBuild"></span>.</p></div>
+      </details>
+      <details>
+        <summary>What if discovery takes longer than planned?</summary>
+        <div class="answer"><p>The fee does not change. If we need more time to finish what we agreed to map, you pay nothing extra and we give you the new date straight away. If your documents or decisions arrive late, the finish date moves by the same number of days. If you ask us to map more than we agreed, we quote the extra time first, at <span data-rm="weeklyRate"></span> a week, and carry on only with your written approval. We report progress every week, so you hear about any delay early.</p></div>
+      </details>
+      <details>
+        <summary>How do we know the price is fair?</summary>
+        <div class="answer"><p>You can check it three ways. Our tiers and starting prices are published on <a href="https://www.corplabs.co/corpcode">our site</a>. The quote is itemised, so you can question any line or leave a module out. And you can show the discovery outputs to another vendor. They are yours under options 1 and 2. Under the monthly plan you can keep them by paying the discovery fee.</p></div>
+      </details>
+      <details>
+        <summary>Can the price go up after we agree it?</summary>
+        <div class="answer"><p>No. We fix the build price at the end of discovery. <span data-c="capNote"></span> Anything new is quoted as a written change request and goes ahead only when you approve it.</p></div>
+      </details>
+      <details>
+        <summary>What if we have a fixed budget?</summary>
+        <div class="answer"><p>Tell us the figure and we fit the scope to it. Each module has its own price, so you choose what goes into the first phase and what waits.</p></div>
+      </details>
+      <details>
+        <summary>What is the minimum, and how fast can a small system be ready?</summary>
+        <div class="answer"><p>The minimum build is <span data-rm="minBuild"></span>. With a discovery of <span data-c="lightWeeks"></span> at <span data-rm="discLight"></span>, the smallest system comes to <span data-rm="minTotal"></span> and is usually ready in about <span data-c="minWeeks"></span> weeks. If your scope needs less work than that, the minimum still applies and you get it sooner.</p></div>
+      </details>
+      <details>
+        <summary>What is discovery, and who pays for it?</summary>
+        <div class="answer"><p>The first stage, where we map how you work and agree the scope, screens, technical plan and fixed build price. Under options 1 and 2 you pay its fee as the first stage. Under the monthly plan we pay for it up front and recover it through line A, like the rest of the price.</p></div>
+      </details>
+      <details>
+        <summary>How long until we can use the system?</summary>
+        <div class="answer"><p><span data-c="timelineNote"></span></p></div>
+      </details>
+      <details>
+        <summary>Is this calculator a quotation?</summary>
+        <div class="answer"><p>No. It is a guide for planning. Your quotation comes at the end of discovery, and the signed agreement sets the final terms.</p></div>
+      </details>
+      <details>
+        <summary>Is service tax added?</summary>
+        <div class="answer"><p>No. We are not registered for SST, so no service tax is charged.</p></div>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Choosing an Option</h3>
+      <details>
+        <summary>Which option suits us?</summary>
+        <div class="answer"><p>Option 1 fits if you can fund the build now and only need to use the system. Option 2 fits if you want to change the code yourselves or offer the system to other firms. The monthly plan fits if you would rather keep cash in the business. Over three years, option 1 and the monthly plan cost about the same.</p></div>
+      </details>
+      <details>
+        <summary>What does the extra 30% in option 2 buy?</summary>
+        <div class="answer"><p>The source code and the IP. You can host the system anywhere, change it with any developer, and treat it as your own product. Tools we built before your project stay licensed to you. They are not transferred.</p></div>
+      </details>
+      <details>
+        <summary>Can we offer the system to other firms?</summary>
+        <div class="answer"><p>Under option 2, yes. The code is yours. Under options 1 and 3, your licence covers your own business. In either case, getting the system ready for other firms (separate workspaces, sign-up, billing) is further work that we quote separately.</p></div>
+      </details>
+      <details>
+        <summary>Will Corplabs offer the same system to others?</summary>
+        <div class="answer"><p>Under the monthly plan we own the software and may offer it to other firms. Under option 1 we also keep the source code. Under option 2 the code and IP pass to you, so only you decide. Your data and documents are never shared under any option.</p></div>
+      </details>
+      <details>
+        <summary>Can we change option later?</summary>
+        <div class="answer"><p>From the monthly plan you can move to a licence at any time, at the price shown under Buying Later. You choose between options 1 and 2 before the final payment. A later move to full ownership is quoted at the time.</p></div>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>The Monthly Plan</h3>
+      <details>
+        <summary>Why is there no development fee? What is the catch?</summary>
+        <div class="answer"><p>We fund the build and recover it through the monthly fee. In return you commit to 36 months, pay your first <span data-c="depositMonths"></span> months at signing, and we own the software. If you later want to hold it yourselves, you can buy a licence.</p></div>
+      </details>
+      <details>
+        <summary>Is there interest in the monthly fee?</summary>
+        <div class="answer"><p>No. Line A is the price divided by 36. Over 36 months you pay the price once, plus the running line.</p></div>
+      </details>
+      <details>
+        <summary>When do we start paying?</summary>
+        <div class="answer"><p>You pay your first <span data-c="depositMonths"></span> months at signing. That payment covers months 1 to <span data-c="depositMonths"></span> after the system goes live, so the next payment is due in month <span data-c="depositNext"></span>. Nothing else is paid during discovery or the build. If we fail to deliver, the payment is refunded in full.</p></div>
+      </details>
+      <details>
+        <summary>What does the monthly fee include?</summary>
+        <div class="answer"><p>Use of the system, hosting, backups, updates, support and AI, within monthly allowances: 15 staff users, 40 outside users, 8 live projects, 50 AI-read letters, 500 AI questions, 20 GB of storage and 8 support hours. Beyond them, set rates apply, such as RM 100 a month for each extra staff user.</p></div>
+      </details>
+      <details>
+        <summary>Can the monthly fee go up?</summary>
+        <div class="answer"><p>Line A is fixed for its 36 months. The running line and the rates for extra use are reviewed once a year, or sooner if hosting or AI prices or the exchange rate move by more than 10%.</p></div>
+      </details>
+      <details>
+        <summary>What happens after 36 months?</summary>
+        <div class="answer"><p>Line A is paid off and replaced by a continued-use line at half its size, so the fee drops. You can carry on, buy a licence at half the price, or stop with nothing more to pay.</p></div>
+      </details>
+      <details>
+        <summary>What if we stop before 36 months?</summary>
+        <div class="answer"><p>The rest of the price becomes payable. Each month already paid counts as 1/36, so after 24 months a third of the price remains. You can export your data before access ends.</p></div>
+      </details>
+      <details>
+        <summary>What if we cancel before the system goes live?</summary>
+        <div class="answer"><p>Your commitment starts when you sign. If you cancel before go-live, the price of the work completed by then becomes payable, and the payment made at signing counts towards it.</p></div>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Adding Features Later</h3>
+      <details>
+        <summary>What if we want more features after the first phase?</summary>
+        <div class="answer"><p>We quote them the same way: scope, effort in days, fixed price. Under option 1 you pay that price when the feature is built. Under option 2 you pay it plus 30%. Under the monthly plan it becomes its own line, the price divided by 36, which starts when the feature goes live and runs for its own 36 months.</p></div>
+      </details>
+      <details>
+        <summary>Does a new feature change what we already pay?</summary>
+        <div class="answer"><p>No. The first phase keeps its own line and its own 36 months. Only the running line can rise, and only once the whole system is large enough for the 15% support rule to pass the minimum.</p></div>
+      </details>
+      <details>
+        <summary>Can you show an example?</summary>
+        <div class="answer">
+          <p>Take a <span data-rm="exFirst"></span> first phase, then a <span data-rm="exExtra"></span> feature that goes live in month <span data-c="exMonth"></span>. On the monthly plan:</p>
+          <div class="scroll">
+            <table>
+              <thead><tr><th scope="col" class="eyebrow">Period</th><th scope="col" class="eyebrow">Monthly fee</th></tr></thead>
+              <tbody id="ex-rows"></tbody>
+            </table>
+          </div>
+          <p>Under option 1 the same feature is <span data-rm="exExtra"></span>, paid once. Under option 2 it is <span data-rm="exExtraOwn"></span>. To see the totals for both together, add the feature to the build figure in the calculator.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Servers, Support and Your Data</h3>
+      <details>
+        <summary>Who sets up and runs the servers?</summary>
+        <div class="answer"><p>We do, under every option. Setting them up is part of the build price. Under the monthly plan the hosting cost is included in your fee, within the allowances. Under options 1 and 2 you pay the hosting bill at cost plus 10%. If you own the code under option 2, you can also move it to your own hosting.</p></div>
+      </details>
+      <details>
+        <summary>How is the support fee set?</summary>
+        <div class="answer"><p>At 15% of the build cost a year, billed monthly, with a minimum of <span data-rm="supportMin"></span> a month. The minimum applies to builds of up to <span data-rm="supportEdge"></span>.</p></div>
+      </details>
+      <details>
+        <summary>What does support cover?</summary>
+        <div class="answer"><p>Bug fixes, small changes, updates and monitoring, up to 8 hours a month. New features are quoted separately. Under options 1 and 2, the first 60 days after launch are covered by a free warranty for bug fixes.</p></div>
+      </details>
+      <details>
+        <summary>Is training included, and do we have to buy more?</summary>
+        <div class="answer"><p>Each stage includes one live session of up to 2 hours for your team and a short user guide. Anything more is optional. Many teams train the rest of their people themselves. If you would rather we did it, extra sessions are <span data-rm="hourly"></span> an hour, as set out under Training and Rollout.</p></div>
+      </details>
+      <details>
+        <summary>What will hosting and AI cost under options 1 and 2?</summary>
+        <div class="answer"><p>Both are charged at cost: hosting with a 10% handling fee, AI at the provider's price. We estimate them at the end of discovery. Under the monthly plan they are included, within the allowances.</p></div>
+      </details>
+      <details>
+        <summary>Who owns our data?</summary>
+        <div class="answer"><p>You do, under every option. You can export it at any time, including when a plan ends.</p></div>
+      </details>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.terms{display:grid;gap:10px;max-width:76ch;margin:20px 0 0;padding:0;list-style:none}
+.terms li{position:relative;padding-left:20px}
+.terms li::before{content:"";position:absolute;left:0;top:.78em;width:6px;height:6px;border-radius:50%;background:var(--primary-300)}
+.foot{margin-top:64px;padding:28px 0;background:var(--primary-950);color:var(--gray-200)}
+.foot b{color:var(--fg);font-weight:500}
+.foot p+p{margin-top:8px}
+</style>
+<section class="wrap sec" aria-labelledby="terms-h">
+  <h2 id="terms-h">Terms Behind These Figures</h2>
+  <ul class="terms">
+    <li>Discovery is a fixed fee agreed before it starts: <span data-rm="weeklyRate"></span> a week, with a minimum of <span data-rm="discLight"></span>. The minimum build is <span data-rm="minBuild"></span>, however small the scope.</li>
+    <li>Under the monthly plan, the first <span data-c="depositMonths"></span> months are paid at signing and nothing else is paid before the system goes live. The minimum term is 36 months from go-live.</li>
+    <li>If the monthly plan ends before month 36, the rest of the price becomes payable. Each month already paid counts as 1/36.</li>
+    <li>We own the software during the monthly plan. Your data stays yours and can be exported at any time.</li>
+    <li>The monthly fee includes set allowances for users, live projects, AI use, storage and support hours. Use beyond them is charged at agreed rates.</li>
+    <li>Support is 15% of the build cost a year, with a minimum of RM 1,500 a month.</li>
+    <li>Under option 2, our existing reusable tools stay licensed to you. They are not transferred.</li>
+    <li>Figures are rounded to the nearest RM 100.</li>
+    <li class="conf">This estimate is confidential. It is issued to <span data-c="client"></span> for its own evaluation, and may not be copied or shared outside <span data-c="client"></span> without our written consent. If it is, we may withdraw it.</li>
+  </ul>
+</section>
+<footer class="foot">
+  <p class="wrap small">Prepared by CPLABS Sdn Bhd (Corplabs). <b>For reference only.</b> We fix the build price at the end of discovery, and the signed agreement sets the final terms.</p>
+  <p class="wrap small conf"><b>Confidential.</b> Issued to <span data-c="client"></span> for its own evaluation. Document ID <span data-c="docId"></span>.</p>
+</footer>
+
+<style>
+html:not(.unlocked) body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html:not(.unlocked) input{-webkit-user-select:text;user-select:text}
+.unlocked .conf,.unlocked .wm{display:none}
+.wm{position:fixed;inset:0;z-index:40;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid rgba(255,200,87,.55);border-radius:var(--radius-md);background:var(--bg-elevated);color:var(--fg);font:500 14px/1.5 var(--font-display);letter-spacing:0;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s ease-in-out,transform .2s ease-in-out,visibility .2s}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media print{html:not(.unlocked) body{background:#fff}html:not(.unlocked) body>*{display:none!important}html:not(.unlocked) body::after{content:"Confidential. This estimate cannot be printed.";display:block;padding:48px;color:#000;font:16px/1.5 sans-serif}}
+</style>
+<div class="wm" id="wm" aria-hidden="true"></div>
+<p class="toast" id="toast" role="status"></p>
+
+<script>
+/* calc:start */
+// Client settings. To reuse this page for another client, change this block and the <title>.
+var CONFIG = {
+  project: 'Sample Project',
+  client: 'Sample Client Sdn Bhd',
+  date: 'December 2026',
+  // Discovery is a fixed fee agreed before it starts and never follows the build. It is priced by its length.
+  discovery: {
+    weeklyRate: 4000,  // RM a week
+    minFee: 5000,      // RM, the fee for one week
+    quotedWeeks: 3,    // the length quoted to this client
+    maxWeeks: 12       // the longest the calculator shows
+  },
+  startBuild: 38000,   // build shown when the page opens
+  presets: [
+    {label: 'Pilot', build: 38000},
+    {label: 'Full system, low', build: 128000},
+    {label: 'Full system, high', build: 198000}
+  ],
+  presetNote: 'With the RM 12,000 discovery they come to the RM 50,000, RM 140,000 and RM 210,000 in our estimate.',
+  capNote: 'For the scope in our estimate, the pilot stays at RM 50,000 and the full system will not exceed RM 210,000, discovery included.',
+  timelineNote: 'The pilot takes about 8 weeks: 3 weeks of discovery and 5 weeks of build. Under options 1 and 2 the full system can be ready in about 5 to 6 months, if the remaining modules are built while you trial the pilot. Under the monthly plan they start after three months of use, so allow 8 to 9 months. These timings cover building and testing. Rolling the system out to your whole team comes after.',
+  // Copy protection. The document ID is printed across every screen and in the console, so a copy or screenshot shows which issued copy it came from.
+  // To tell two people apart, publish one copy of this page for each and give each its own ID. Set on to false for an unmarked internal copy.
+  protect: {on: true, docId: 'CPL-SAMPLE-0001'}
+};
+// Pricing rules, shared by every client.
+var TERMS = {
+  termMonths: 36,      // minimum term of the monthly plan, and the months the price is spread over
+  running: 1500,       // minimum for support and for the running line, RM a month
+  supportRate: 0.15,   // support and the running line are this share of the build cost a year, never below the minimum
+  ownership: 0.3,      // option 2 adds this share of the build cost
+  round: 100,          // figures are rounded to the nearest RM 100
+  minBuild: 30000, maxBuild: 288000,
+  afterTermShare: 0.5, // share of line A that carries on after the term: 1 keeps the fee unchanged, 0 leaves line B only
+  buyoutFloor: 0.5,    // share of the price still payable once the term is over: 1 is a flat price, 0 is fully credited
+  buildPace: [[30000, 4], [38000, 5], [128000, 18], [198000, 22], [288000, 32]], // build cost in RM against build time in weeks
+  depositMonths: 3,    // monthly plan: months of fee paid at signing and counted as the first months of use
+  hourly: 180,         // training and extra support, RM an hour
+  example: {discoveryWeeks: 1, build: 30000, extra: 18000, month: 13} // the worked example in the questions
+};
+function roundRM(n){ return Math.round(n / TERMS.round) * TERMS.round; }
+function discoveryFor(weeks){
+  var d = CONFIG.discovery;
+  return {weeks: weeks, fee: Math.max(d.minFee, d.weeklyRate * weeks)};
+}
+function supportFor(build){ return Math.max(TERMS.running, roundRM(build * TERMS.supportRate / 12)); }
+function buildWeeksFor(build){
+  var p = TERMS.buildPace, i;
+  if (build <= p[0][0]) return p[0][1];
+  for (i = 1; i < p.length; i++) {
+    if (build <= p[i][0]) return Math.round(p[i - 1][1] + (build - p[i - 1][0]) / (p[i][0] - p[i - 1][0]) * (p[i][1] - p[i - 1][1]));
+  }
+  return p[p.length - 1][1];
+}
+// build: the estimated build price. discovery: {weeks, fee}, fixed before the build is known.
+function calc(build, discovery){
+  var a = discovery.fee + build;
+  var perMonth = a / TERMS.termMonths;
+  var run = supportFor(build);
+  var fee = roundRM(perMonth + run);
+  var feeAfter = roundRM(perMonth * TERMS.afterTermShare + run);
+  var own = roundRM(a + build * TERMS.ownership);
+  var buildWeeks = buildWeeksFor(build);
+  function plan(m){ return fee * Math.min(m, TERMS.termMonths) + feeAfter * Math.max(0, m - TERMS.termMonths); }
+  return {
+    price: a,
+    build: build,
+    discovery: discovery,
+    fee: fee,
+    run: run,
+    atMinimum: run === TERMS.running,
+    lineA: fee - run,
+    feeAfter: feeAfter,
+    useLine: feeAfter - run,
+    own: own,
+    buildWeeks: buildWeeks,
+    readyWeeks: discovery.weeks + buildWeeks,
+    deposit: fee * TERMS.depositMonths,
+    supportYear: 12 * run,
+    plan: plan,
+    planYear: function(y){ return plan(12 * y) - plan(12 * (y - 1)); },
+    licenceTotal: function(m){ return a + run * m; },
+    ownTotal: function(m){ return own + run * m; },
+    buyout: function(m){ return roundRM(a * (1 - (1 - TERMS.buyoutFloor) * Math.min(m, TERMS.termMonths) / TERMS.termMonths)); }
+  };
+}
+// Monthly fee in a given month when phases go live at different times. lines: [{price, build, start}], months count from 1.
+function stagedFee(lines, month){
+  var line = 0, liveBuild = 0;
+  lines.forEach(function(l){
+    if (month < l.start) return;
+    var per = l.price / TERMS.termMonths;
+    liveBuild += l.build;
+    line += month < l.start + TERMS.termMonths ? per : per * TERMS.afterTermShare;
+  });
+  return roundRM(line + supportFor(liveBuild));
+}
+/* calc:end */
+(function(){
+  var fmt = new Intl.NumberFormat('en-MY', {maximumFractionDigits: 0});
+  function rm(n){ return 'RM ' + fmt.format(n); }
+  function el(id){ return document.getElementById(id); }
+  function put(id, text){ el(id).textContent = text; }
+  function each(selector, fn){ Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }
+  var input = el('amount'), range = el('amount-range'), discRange = el('disc-range'), hint = el('amount-hint'), live = el('live');
+  var D = CONFIG.discovery, T = TERMS.termMonths, P = CONFIG.protect || {};
+  var state = {build: CONFIG.startBuild, weeks: D.quotedWeeks};
+  var presets = [], discs = [], liveTimer = null;
+  var pct = Math.round(TERMS.supportRate * 100) + '%';
+  function clamp(n){ return Math.min(TERMS.maxBuild, Math.max(TERMS.minBuild, n)); }
+  function weeksText(n){ return n + (n === 1 ? ' week' : ' weeks'); }
+  function monthsText(w){ var m = Math.round(w / 4.345); return m + (m === 1 ? ' month' : ' months'); }
+  function lengthText(w){ return weeksText(w) + (w >= 4 ? ' (about ' + monthsText(w) + ')' : ''); }
+  function readyText(w){ return w < 12 ? 'About ' + weeksText(w) : 'About ' + monthsText(w); }
+  function discNote(w){
+    if (w === D.quotedWeeks) return 'For the scope in our estimate.';
+    if (w === 1) return 'For one workflow and one team.';
+    return w < D.quotedWeeks ? 'For a smaller scope than our estimate.' : 'For a wider scope than our estimate, agreed in writing before we start.';
+  }
+  function pill(box, id, label, amount, onClick){
+    var b = document.createElement('button'), figure = document.createElement('b');
+    b.type = 'button';
+    b.id = id;
+    b.setAttribute('aria-pressed', 'false');
+    b.appendChild(document.createTextNode(label));
+    figure.textContent = rm(amount);
+    b.appendChild(figure);
+    b.addEventListener('click', onClick);
+    el(box).appendChild(b);
+    return b;
+  }
+
+  function render(){
+    var d = discoveryFor(state.weeks), c = calc(state.build, d), a = c.price, y;
+    var split = rm(d.fee) + ' discovery + ' + rm(c.build) + ' build';
+    put('disc-fee', rm(d.fee));
+    put('disc-len', 'for ' + lengthText(d.weeks));
+    put('disc-help', discNote(d.weeks));
+    put('at-price', rm(a));
+    put('at-price-how', split);
+    put('at-build-w', 'About ' + weeksText(c.buildWeeks));
+    put('at-build-after', 'after ' + weeksText(d.weeks) + ' of discovery');
+    put('at-ready', readyText(c.readyWeeks));
+
+    put('o1-dev', rm(a));
+    put('o1-how', split);
+    put('o1-month', rm(c.run));
+    put('o1-first', rm(c.licenceTotal(12)));
+    put('o2-dev', rm(c.own));
+    put('o2-how', rm(a) + ' + ' + Math.round(TERMS.ownership * 100) + '% of the ' + rm(c.build) + ' build');
+    put('o2-month', rm(c.run));
+    put('o2-first', rm(c.ownTotal(12)));
+    put('o3-month', rm(c.fee));
+    put('o3-how', 'for the first ' + T + ' months, then ' + rm(c.feeAfter));
+    put('o3-deposit', 'the first ' + TERMS.depositMonths + ' months (' + rm(c.deposit) + ') are paid at signing');
+    put('o3-first', rm(c.plan(12)));
+
+    put('b1-dev', fmt.format(a));
+    put('b2-dev', fmt.format(c.own));
+    for (y = 1; y <= 5; y++) {
+      put('b1-y' + y, fmt.format(c.supportYear));
+      put('b2-y' + y, fmt.format(c.supportYear));
+      put('b3-y' + y, fmt.format(c.planYear(y)));
+    }
+    put('b1-t3', fmt.format(c.licenceTotal(36)));
+    put('b2-t3', fmt.format(c.ownTotal(36)));
+    put('b3-t3', fmt.format(c.plan(36)));
+    put('b1-t5', fmt.format(c.licenceTotal(60)));
+    put('b2-t5', fmt.format(c.ownTotal(60)));
+    put('b3-t5', fmt.format(c.plan(60)));
+    put('n-support', rm(c.run));
+    put('n-support-later', rm(c.run));
+
+    put('line-a', rm(c.lineA));
+    put('line-a-how', rm(a) + ' ÷ ' + T + ', rounded');
+    put('line-b', rm(c.run));
+    put('line-b-how', c.atMinimum
+      ? 'The minimum. Support alone is 8 hours at RM 180, which is RM 1,440.'
+      : pct + ' of the ' + rm(c.build) + ' build a year, billed monthly.');
+    put('line-total', rm(c.fee));
+    put('dep', rm(c.deposit));
+    put('pay-fee', rm(c.fee));
+    put('fee-after', rm(c.feeAfter));
+    put('use-line', rm(c.useLine));
+    put('pay-total', rm(c.plan(T)));
+    put('pay-total-how', rm(c.lineA * T) + ' for the system, ' + rm(c.run * T) + ' for running it');
+    [0, 12, 24, 36].forEach(function(m){
+      var price = c.buyout(m), share = Math.round(price / a * 100);
+      put('bo-' + m, rm(price));
+      put('sh-' + m, share + '%');
+      el('bar-' + m).style.setProperty('--w', share + '%');
+    });
+
+    presets.forEach(function(p){ p.button.setAttribute('aria-pressed', String(p.build === state.build)); });
+    discs.forEach(function(p){ p.button.setAttribute('aria-pressed', String(p.weeks === state.weeks)); });
+    range.value = state.build;
+    discRange.value = state.weeks;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function(){
+      live.textContent = 'Price ' + rm(a) + '. Option 1: ' + rm(a) + '. Option 2: ' + rm(c.own) + '. Monthly plan: ' + rm(c.fee) + ' a month.';
+    }, 700);
+  }
+
+  function setBuild(n, keepText){
+    state.build = clamp(Math.round(n));
+    if (!keepText) input.value = fmt.format(state.build);
+    render();
+  }
+  function setWeeks(n){
+    state.weeks = Math.min(D.maxWeeks, Math.max(1, Math.round(n)));
+    render();
+  }
+
+  // Text and figures that come from the settings, including the questions.
+  var ex = TERMS.example, light = discoveryFor(1), quoted = discoveryFor(D.quotedWeeks), longer = discoveryFor(D.quotedWeeks * 2);
+  var exFirst = discoveryFor(ex.discoveryWeeks).fee + ex.build;
+  var exLines = [{price: exFirst, build: ex.build, start: 1}, {price: ex.extra, build: ex.extra, start: ex.month}];
+  var n = TERMS.depositMonths;
+  var text = {
+    project: CONFIG.project, client: CONFIG.client, date: CONFIG.date, docId: P.docId || '',
+    capNote: CONFIG.capNote, timelineNote: CONFIG.timelineNote,
+    exMonth: ex.month,
+    lightWeeks: weeksText(light.weeks), defaultWeeks: weeksText(quoted.weeks), longWeeks: weeksText(longer.weeks),
+    minWeeks: light.weeks + buildWeeksFor(TERMS.minBuild),
+    depositMonths: n, depositNext: n + 1
+  };
+  var money = {
+    weeklyRate: D.weeklyRate, discLight: light.fee, discDefault: quoted.fee, discLong: longer.fee,
+    minBuild: TERMS.minBuild, minTotal: light.fee + TERMS.minBuild,
+    hourly: TERMS.hourly, train2: TERMS.hourly * 2, train4: TERMS.hourly * 4, train8: TERMS.hourly * 8,
+    supportMin: TERMS.running, supportEdge: TERMS.running * 12 / TERMS.supportRate,
+    exFirst: exFirst, exExtra: ex.extra, exExtraOwn: roundRM(ex.extra * (1 + TERMS.ownership))
+  };
+  each('[data-c]', function(node){ node.textContent = text[node.getAttribute('data-c')]; });
+  each('[data-rm]', function(node){ node.textContent = rm(money[node.getAttribute('data-rm')]); });
+  [
+    ['Months 1 to ' + (ex.month - 1) + ': first phase', 1],
+    ['Months ' + ex.month + ' to ' + T + ': first phase and new feature', ex.month],
+    ['Months ' + (T + 1) + ' to ' + (ex.month + T - 1) + ': first phase paid off', T + 1],
+    ['From month ' + (ex.month + T) + ': both paid off', ex.month + T]
+  ].forEach(function(row){
+    var tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');
+    th.scope = 'row';
+    th.textContent = row[0];
+    td.className = 'fig';
+    td.textContent = rm(stagedFee(exLines, row[1]));
+    tr.appendChild(th);
+    tr.appendChild(td);
+    el('ex-rows').appendChild(tr);
+  });
+
+  put('amount-help', 'The buttons are our build estimates so far. ' + CONFIG.presetNote);
+  put('dep-note', 'your first ' + n + ' months, paid up front');
+  put('pay-free', 'Months 1 to ' + n + ' after go-live');
+  put('pay-term', 'Months ' + (n + 1) + ' to ' + T);
+  [1, D.quotedWeeks].filter(function(w, i, list){ return list.indexOf(w) === i; }).forEach(function(w){
+    var b = pill('discs', 'disc-' + w, weeksText(w), discoveryFor(w).fee, function(){ setWeeks(w); });
+    discs.push({button: b, weeks: w});
+  });
+  CONFIG.presets.forEach(function(p, i){
+    var b = pill('presets', 'preset-' + i, p.label, p.build, function(){ hint.hidden = true; setBuild(p.build); });
+    presets.push({button: b, build: p.build});
+  });
+
+  input.addEventListener('input', function(){
+    var digits = input.value.split('.')[0].replace(/\D/g, '');
+    if (!digits) return;
+    var typed = parseInt(digits, 10), outside = typed < TERMS.minBuild || typed > TERMS.maxBuild;
+    hint.hidden = !outside;
+    if (outside) hint.textContent = 'This calculator covers builds from ' + rm(TERMS.minBuild) + ' to ' + rm(TERMS.maxBuild) + '. Showing ' + rm(clamp(typed)) + '.';
+    setBuild(typed, true);
+  });
+  input.addEventListener('blur', function(){ input.value = fmt.format(state.build); });
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') input.blur(); });
+  range.addEventListener('input', function(){ hint.hidden = true; setBuild(Number(range.value)); });
+  discRange.addEventListener('input', function(){ setWeeks(Number(discRange.value)); });
+
+  range.min = TERMS.minBuild;
+  range.max = TERMS.maxBuild;
+  put('range-min', rm(TERMS.minBuild));
+  put('range-max', rm(TERMS.maxBuild));
+  discRange.min = 1;
+  discRange.max = D.maxWeeks;
+  put('disc-min', weeksText(1));
+  put('disc-max', lengthText(D.maxWeeks));
+
+  // Copy protection: marks every screen with the client and the document ID, switches off selecting, copying and printing, and leaves a notice in the console.
+  function protect(){
+    if (!P.on) { document.documentElement.classList.add('unlocked'); return; }
+    var who = CONFIG.client, id = P.docId, toast = el('toast'), toastTimer = null;
+    function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    // The watermark is one small tile, repeated across the whole screen.
+    var lines = [who, 'ID ' + id + ' · Confidential'];
+    var span = Math.max(lines[0].length, lines[1].length) * 7.6;
+    var w = Math.round(span * 0.914 + 70), h = Math.round(span * 0.407 + 84);
+    var mark = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">'
+      + '<g transform="rotate(-24 ' + w / 2 + ' ' + h / 2 + ')" fill="#fff" fill-opacity="0.06" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle">'
+      + lines.map(function(line, i){
+        return '<text x="' + w / 2 + '" y="' + (h / 2 - 4 + i * 20) + '" textLength="' + Math.round(line.length * 7.6) + '">' + esc(line) + '</text>';
+      }).join('') + '</g></svg>';
+    el('wm').style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mark) + '")';
+
+    // The price box stays usable: typing, selecting and pasting still work inside it.
+    function inField(node){
+      if (node && node.nodeType !== 1) node = node.parentElement;
+      return !!(node && node.closest && node.closest('input, textarea'));
+    }
+    function say(){
+      toast.textContent = 'This estimate is confidential to ' + who + '. Copying and printing are switched off.';
+      toast.classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 3200);
+    }
+    ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(function(type){
+      document.addEventListener(type, function(e){
+        if (inField(e.target)) return;
+        e.preventDefault();
+        if (type === 'copy' || type === 'cut' || type === 'contextmenu') say();
+      });
+    });
+    document.addEventListener('keydown', function(e){
+      var key = (e.key || '').toLowerCase();
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (['s', 'p', 'u'].indexOf(key) > -1 || (['c', 'x', 'a'].indexOf(key) > -1 && !inField(e.target))) { e.preventDefault(); say(); }
+    });
+
+    console.log('%cConfidential · ' + id, 'padding:6px 10px;border-radius:4px;background:#060226;color:#ffc857;font:700 16px/1.4 system-ui,sans-serif');
+    console.log('%c' + [
+      'This estimate was prepared by Corplabs for ' + who + ' only.',
+      'Every screen is marked with that name and document ID ' + id + ', so any copy or screenshot shows which issued copy it came from.',
+      'It is issued on the condition that it is not copied or shared outside ' + who + ' without written consent from Corplabs. If it is, Corplabs may withdraw the estimate.'
+    ].join('\n'), 'font:13px/1.6 system-ui,sans-serif');
+  }
+
+  function start(data){
+    var build = data && Number(data.build), weeks = data && Number(data.weeks);
+    if (weeks >= 1 && weeks <= D.maxWeeks && Math.floor(weeks) === weeks) state.weeks = weeks;
+    setBuild(build >= TERMS.minBuild && build <= TERMS.maxBuild ? build : CONFIG.startBuild);
+  }
+  protect();
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function(){ return {build: state.build, weeks: state.weeks}; });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

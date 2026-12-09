@@ -9,7 +9,7 @@ export interface PolicySection {
 
 export const privacyPolicy: { title: string; lastUpdated: string; sections: PolicySection[] } = {
   title: "Privacy Policy",
-  lastUpdated: "2 July 2026",
+  lastUpdated: "9 December 2026",
   sections: [
     {
       heading: "Introduction",
@@ -36,6 +36,12 @@ export const privacyPolicy: { title: string; lastUpdated: string; sections: Poli
         "Send you technical notices and updates",
         "Improve our services and user experience",
         "Comply with legal obligations",
+      ],
+    },
+    {
+      heading: "Private Estimates",
+      paragraphs: [
+        "When we send you a private estimate, you sign in with your email address and a one-time code. We keep a record of each sign-in attempt and each viewing of the estimate: the email address entered, the time, the IP address and the browser. We use this record to keep estimates confidential and to see who has opened them. It is not used for advertising, and estimate pages carry no analytics.",
       ],
     },
     {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { Inter, Work_Sans } from "next/font/google";
+import { Analytics } from "@/components/layout/analytics";
 import { CurrencyProvider } from "@/components/currency/currency-context";
 import Footer from "@/components/layout/footer";
 import Header from "@/components/layout/header";
@@ -71,7 +71,7 @@ export default function RootLayout({
           </SiteChrome>
         </CurrencyProvider>
       </body>
-      {gaId && <GoogleAnalytics gaId={gaId} />}
+      {gaId && <Analytics gaId={gaId} />}
     </html>
   );
 }

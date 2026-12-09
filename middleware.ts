@@ -26,6 +26,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Run on page routes only — skip API, Next internals, and static assets.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)"],
+  // Run on page routes only — skip API, Next internals, static assets, and the
+  // private quote and staff pages (lib/private-routes.ts), which show no prices
+  // in a display currency and should carry no marketing cookies.
+  matcher: ["/((?!api|q/|staff|_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)"],
 };
