@@ -20,6 +20,11 @@ export function getQuoteDeps(): QuoteDeps | null {
   const url = process.env.DATABASE_URL;
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!url || !secret) return null;
+  // A short secret makes session cookies forgeable. Refuse it where it matters.
+  if (secret.length < 32 && process.env.VERCEL_ENV === "production") {
+    console.error("BETTER_AUTH_SECRET is shorter than 32 characters; the quote pages stay closed.");
+    return null;
+  }
 
   const baseURL =
     process.env.BETTER_AUTH_URL ??

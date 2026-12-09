@@ -118,7 +118,20 @@ End to end (Playwright on a preview, email captured):
 - **Each button works once per viewer**: once per closed window for more time, once per quote for Start discovery. A press whose email failed is logged as such and can be retried.
 - **Start discovery** is a closing section on the open quote; the reference file has no such section. Its wording is in `data/quote/gate.ts`.
 
-## 11. Still open
+## 11. Launch checklist (phase 4)
+
+Code side, done: the test list in section 6 is covered by `npm test` and the two browser scripts; `/q` and `/staff` are served `no-store`, `noindex`, `no-referrer` and cannot be framed; the port matches the reference in size and type at 1280 and 390 pixels wide.
+
+Owner side, before the first real quote:
+
+1. Vercel **Production** env: `DATABASE_URL` (pooled), `BETTER_AUTH_SECRET` (32+ random characters, different from preview), `RESEND_API_KEY`, `STAFF_EMAILS`, and `QUOTE_NOTIFY_EMAILS` if there is a shared inbox. Leave `QUOTE_SEED_EMAILS` off production.
+2. Resend: verify `corplabs.co` (SPF and DKIM records), then send a test code to an outside mailbox and check it does not land in spam.
+3. On the preview, walk the three gates: sign in as a viewer; create a quote as staff; end access, request more time, reopen, start discovery.
+4. Merge. The production build applies the migration.
+5. On production: sign in at `/staff`, create the real quote, open its link in a private window with a listed email, then send the link.
+
+## 12. Still open
+
 
 - The address of the shared inbox for staff notifications: set it as `QUOTE_NOTIFY_EMAILS`. Until then every staff address is notified.
-- DNS records for `quotes@corplabs.co` on Resend (needed before the phase 1 gate).
+- DNS records for `quotes@corplabs.co` on Resend.

@@ -83,6 +83,39 @@ const readFigures = (page) =>
     { ids: IDS, sections: SECTIONS }
   );
 
+/** Size and type of every figure, heading, card and section, for comparing two pages. */
+const readLayout = (page) =>
+  page.evaluate(
+    ({ ids, sections }) => {
+      const out = {};
+      const add = (key, el) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const c = getComputedStyle(el);
+        out[key] = {
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          style: [c.fontFamily.split(",")[0], c.fontSize, c.fontWeight, c.lineHeight, c.color, c.backgroundColor].join(" "),
+        };
+      };
+      for (const id of ids) add(`#${id}`, document.getElementById(id));
+      // disc-help: the reference keeps the fixed sentence outside the element.
+      add("#disc-help", document.getElementById("disc-help")?.closest("p"));
+      for (const id of sections) add(`section:${id}`, document.querySelector(`section[aria-labelledby="${id}"]`));
+      add("hero", document.querySelector(".hero"));
+      add("top", document.querySelector(".top"));
+      document.querySelectorAll(".card").forEach((el, i) => {
+        // The closing "Start discovery" card is not in the reference.
+        if (!el.classList.contains("start")) add(`card:${i}`, el);
+      });
+      document.querySelectorAll("h1, h2, h3").forEach((el, i) => {
+        if (el.id !== "start-h") add(`heading:${i}`, el);
+      });
+      return out;
+    },
+    { ids: IDS, sections: SECTIONS }
+  );
+
 /** Moves both sliders the way a person would, in either page. */
 const setInputs = (page, weeks, build) =>
   page.evaluate(
@@ -218,6 +251,35 @@ try {
         assert.equal(got[key], expected, `${key} at ${weeks} weeks, RM ${build}`);
       }
     }
+    await ref.close();
+  });
+
+  await step("layout and type match the reference at desktop and phone widths", async () => {
+    const ref = await context.newPage();
+    await ref.goto(pathToFileURL(path.resolve("docs/reference/fee-calculator.html")).href);
+    // Same position the wording check ended on; the next step relies on it.
+    await setInputs(ref, 2, 75000);
+    for (const width of [1280, 390]) {
+      for (const p of [ref, page]) {
+        await p.setViewportSize({ width, height: 900 });
+        await p.evaluate(() => document.fonts.ready);
+      }
+      const [want, got] = await Promise.all([readLayout(ref), readLayout(page)]);
+      const diffs = [];
+      for (const key of Object.keys(want)) {
+        const a = want[key];
+        const b = got[key];
+        if (!b) diffs.push(`${key}: missing`);
+        else if (Math.abs(a.w - b.w) > 1 || Math.abs(a.h - b.h) > 1) diffs.push(`${key}: ${a.w}x${a.h} vs ${b.w}x${b.h}`);
+        else if (a.style !== b.style) diffs.push(`${key}: ${a.style} vs ${b.style}`);
+      }
+      assert.deepEqual(diffs, [], `at ${width}px wide`);
+      if (shots) {
+        await ref.screenshot({ path: path.join(shots, `reference-${width}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(shots, `port-${width}.png`), fullPage: true });
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
     await ref.close();
   });
 

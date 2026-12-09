@@ -4,8 +4,7 @@
  * header or footer. The quote address is a secret, and Google Analytics would
  * record it as the page location.
  */
-export const PRIVATE_ROUTE_PREFIXES = ["/q/", "/staff"];
-
 export function isPrivateRoute(pathname: string | null | undefined): boolean {
-  return !!pathname && PRIVATE_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (!pathname) return false;
+  return pathname.startsWith("/q/") || pathname === "/staff" || pathname.startsWith("/staff/");
 }
