@@ -14,11 +14,14 @@ import {
   LIMITS,
   codeMail,
   findViewer,
+  ipOverLimit,
   isCode,
   logEvent,
   normaliseEmail,
   overLimit,
+  pretendSignIn,
   signInWithCode,
+  verifyOverLimit,
   type NewQuote,
   type QuoteDeps,
   type QuoteRow,
@@ -51,17 +54,18 @@ export async function requestStaffCode(
 ): Promise<RequestCodeResult> {
   const email = normaliseEmail(input.email);
   if (!email) return { status: "invalid" };
-  const ipLimited = await overLimit(deps.db, `req:ip:${request.ip ?? "unknown"}`, LIMITS.requestPerIp);
-  const emailLimited = await overLimit(deps.db, `req:email:${email}`, LIMITS.requestPerEmail);
-  if (ipLimited || emailLimited) return { status: "limited" };
+  if (await ipOverLimit(deps.db, "req", request.ip, LIMITS.requestPerIp)) return { status: "limited" };
 
   return {
     status: "accepted",
     deliver: async () => {
       const listed = staff.has(email);
-      const meta = { scope: "staff", listed };
+      // Silent, and counted for staff addresses only: see deliverCode().
+      const limited = listed && (await overLimit(deps.db, `req:email:${email}`, LIMITS.requestPerEmail));
+      const meta: Record<string, unknown> = { scope: "staff", listed };
+      if (limited) meta.limited = true;
       await logEvent(deps.db, "code_requested", { email, meta }, request);
-      if (!listed) return;
+      if (!listed || limited) return;
       try {
         await deps.sendMail(codeMail(email, await issueCode(deps.auth, email)));
         await logEvent(deps.db, "code_sent", { email, meta: { scope: "staff" } }, request);
@@ -87,15 +91,17 @@ export async function verifyStaffCode(
   const email = normaliseEmail(input.email);
   const code = String(input.code ?? "").replace(/\s/g, "");
   if (!email || !isCode(code)) return { status: "invalid" };
-  const ipLimited = await overLimit(deps.db, `verify:ip:${request.ip ?? "unknown"}`, LIMITS.verifyPerIp);
-  const emailLimited = await overLimit(deps.db, `verify:email:${email}`, LIMITS.verifyPerEmail);
-  if (ipLimited || emailLimited) return { status: "limited" };
+  if (await ipOverLimit(deps.db, "verify", request.ip, LIMITS.verifyPerIp)) return { status: "limited" };
 
   const fail = async (reason: string) => {
     await logEvent(deps.db, "code_failed", { email, meta: { scope: "staff", reason } }, request);
     return { status: "invalid" as const };
   };
-  if (!staff.has(email)) return fail("unlisted");
+  if (!staff.has(email)) {
+    await pretendSignIn(deps, code);
+    return fail("unlisted");
+  }
+  if (await verifyOverLimit(deps.db, email)) return { status: "limited" };
   const signIn = await signInWithCode(deps, email, code);
   if (!signIn.ok) return fail(signIn.reason);
   await logEvent(deps.db, "signed_in", { email, meta: { scope: "staff" } }, request);

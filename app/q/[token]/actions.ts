@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { GateState } from "@/components/quote/gate-state";
 import { requestDiscovery, requestMoreTime, type ViewerRequestResult } from "@/lib/quote/lifecycle";
-import { getQuoteDeps, notifyEmails, requestMeta, staffUrlFor } from "@/lib/quote/server";
+import { getQuoteDeps, notifyEmails, requestMeta, staffUrl } from "@/lib/quote/server";
 import { isQuoteToken, requestCode, verifyCode } from "@/lib/quote/service";
 
 /**
@@ -70,7 +70,7 @@ async function viewerRequest(
   const meta = await requestMeta();
   return run(
     deps,
-    { token, headers: meta.headers, notify: notifyEmails(), staffUrl: staffUrlFor(meta.headers) },
+    { token, headers: meta.headers, notify: notifyEmails(), staffUrl },
     meta
   );
 }

@@ -41,7 +41,13 @@ export const LIMITS = {
   requestPerIp: 10,
   verifyPerEmail: 10,
   verifyPerIp: 20,
+  /** Attempts per email in 24 hours, so guessing cannot simply wait out each window. */
+  verifyPerEmailDaily: 30,
 } as const;
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** A stand-in address: it never has a code, so a sign-in with it always fails. */
+const NOBODY = "nobody@quotes.invalid";
 
 /* ── Small helpers ────────────────────────────────────────────────────────── */
 
@@ -65,8 +71,13 @@ export function newQuoteToken(): string {
  * A fixed window in Postgres: correct across serverless instances, which the
  * in-memory map in /api/contact is not.
  */
-export async function overLimit(db: QuoteDb, key: string, max: number): Promise<boolean> {
-  const stale = sql`${quoteRateLimit.windowStart} < now() - make_interval(secs => ${WINDOW_SECONDS})`;
+export async function overLimit(
+  db: QuoteDb,
+  key: string,
+  max: number,
+  windowSeconds: number = WINDOW_SECONDS
+): Promise<boolean> {
+  const stale = sql`${quoteRateLimit.windowStart} < now() - make_interval(secs => ${windowSeconds})`;
   const [row] = await db
     .insert(quoteRateLimit)
     .values({ key, count: 1 })
@@ -79,6 +90,27 @@ export async function overLimit(db: QuoteDb, key: string, max: number): Promise<
     })
     .returning({ count: quoteRateLimit.count });
   return row.count > max;
+}
+
+/**
+ * The per-address limit. It is checked before anything keyed on an email, so
+ * one address cannot spend other people's budgets. Where the platform gives
+ * no client address there is nothing to key on, and the email limits stand alone.
+ */
+export async function ipOverLimit(db: QuoteDb, scope: string, ip: string | null, max: number): Promise<boolean> {
+  return ip ? overLimit(db, `${scope}:ip:${ip}`, max) : false;
+}
+
+/** Both limits on checking codes for one email: per window, and per day. */
+export async function verifyOverLimit(db: QuoteDb, email: string): Promise<boolean> {
+  const window = await overLimit(db, `verify:email:${email}`, LIMITS.verifyPerEmail);
+  const day = await overLimit(db, `verify-day:email:${email}`, LIMITS.verifyPerEmailDaily, DAY_SECONDS);
+  return window || day;
+}
+
+/** Spends about as long as a real check, so a refusal does not show the email was unlisted. */
+export async function pretendSignIn(deps: QuoteDeps, code: string): Promise<void> {
+  await signInWithCode(deps, NOBODY, code);
 }
 
 export async function logEvent(
@@ -135,9 +167,7 @@ export async function requestCode(
   const email = normaliseEmail(input.email);
   if (!email) return { status: "invalid" };
 
-  const ipLimited = await overLimit(deps.db, `req:ip:${request.ip ?? "unknown"}`, LIMITS.requestPerIp);
-  const emailLimited = await overLimit(deps.db, `req:email:${email}`, LIMITS.requestPerEmail);
-  if (ipLimited || emailLimited) return { status: "limited" };
+  if (await ipOverLimit(deps.db, "req", request.ip, LIMITS.requestPerIp)) return { status: "limited" };
 
   return {
     status: "accepted",
@@ -169,8 +199,14 @@ async function deliverCode(
   const { email } = input;
   const row = await findQuote(db, input.token);
   const viewer = row ? await findViewer(db, row.id, email) : undefined;
-  await logEvent(db, "code_requested", { quoteId: row?.id, email, meta: { listed: !!viewer } }, request);
-  if (!row || !viewer) return;
+  // The per-email limit counts only listed addresses and is silent: the
+  // caller was already told "accepted", like everyone else. So a stranger can
+  // neither learn who is listed nor fill the table with made-up addresses.
+  const limited = !!viewer && (await overLimit(db, `req:email:${email}`, LIMITS.requestPerEmail));
+  const meta: Record<string, unknown> = { listed: !!viewer };
+  if (limited) meta.limited = true;
+  await logEvent(db, "code_requested", { quoteId: row?.id, email, meta }, request);
+  if (!row || !viewer || limited) return;
 
   try {
     const code = await issueCode(deps.auth, email);
@@ -232,16 +268,18 @@ export async function verifyCode(
   const code = String(input.code ?? "").replace(/\s/g, "");
   if (!email || !isCode(code)) return { status: "invalid" };
 
-  const ipLimited = await overLimit(db, `verify:ip:${request.ip ?? "unknown"}`, LIMITS.verifyPerIp);
-  const emailLimited = await overLimit(db, `verify:email:${email}`, LIMITS.verifyPerEmail);
-  if (ipLimited || emailLimited) return { status: "limited" };
+  if (await ipOverLimit(db, "verify", request.ip, LIMITS.verifyPerIp)) return { status: "limited" };
 
   const row = await findQuote(db, input.token);
   const viewer = row ? await findViewer(db, row.id, email) : undefined;
   if (!row || !viewer) {
+    await pretendSignIn(deps, code);
     await logEvent(db, "code_failed", { quoteId: row?.id, email, meta: { reason: "unlisted" } }, request);
     return { status: "invalid" };
   }
+  // Counted only for a listed email on a real quote, so locking a viewer out
+  // takes the quote's address as well as theirs.
+  if (await verifyOverLimit(db, email)) return { status: "limited" };
 
   const signIn = await signInWithCode(deps, email, code);
   if (!signIn.ok) {

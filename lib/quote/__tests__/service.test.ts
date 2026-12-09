@@ -256,26 +256,56 @@ describe.skipIf(!url)("quote service", () => {
     expect((await getAccess(deps, { token: a.token, headers }, later)).state).toBe("expired");
   });
 
-  it("limits code requests per email and per address", async () => {
-    const meta = from();
-    for (let i = 0; i < LIMITS.requestPerEmail; i++) {
-      const r = await requestCode(deps, { token: a.token, email: "ana@client.test" }, from());
-      expect(r.status).toBe("accepted");
-    }
-    const fourth = await requestCode(deps, { token: a.token, email: "ana@client.test" }, from());
-    expect(fourth.status).toBe("limited");
-    // The same limit applies to an unlisted email, so it reveals nothing.
-    for (let i = 0; i < LIMITS.requestPerEmail; i++) {
-      await requestCode(deps, { token: a.token, email: "stranger@else.test" }, from());
-    }
-    const stranger = await requestCode(deps, { token: a.token, email: "stranger@else.test" }, from());
-    expect(stranger.status).toBe("limited");
+  it("limits code requests: per address openly, per listed email silently", async () => {
+    // A listed email: every request is "accepted", but only three codes go out.
+    for (let i = 0; i <= LIMITS.requestPerEmail; i++) await codeFor(a, "ana@client.test");
+    expect(outbox).toHaveLength(LIMITS.requestPerEmail);
+    const requested = await events(a.id, "code_requested");
+    expect(requested.filter((e) => e.meta?.limited)).toHaveLength(1);
 
+    // Unlisted emails and unknown tokens are not counted at all, so nobody can
+    // use this page to spend a stranger's budget or fill the table.
+    for (let i = 0; i < 5; i++) {
+      await codeFor(a, "stranger@else.test");
+      await codeFor({ token: newQuoteToken() }, "ben@client.test");
+    }
+    const keys = await db.execute<{ key: string }>(sql`select key from quote_rate_limit`);
+    expect(keys.rows.filter((r) => r.key.includes("stranger") || r.key.includes("ben@"))).toEqual([]);
+    expect(await codeFor(a, "ben@client.test")).toMatch(/^\d{6}$/);
+
+    // One address is told to stop, before any email counter is touched.
+    const meta = from();
     let last = "";
     for (let i = 0; i <= LIMITS.requestPerIp; i++) {
-      last = (await requestCode(deps, { token: a.token, email: `p${i}@x.test` }, meta)).status;
+      last = (await requestCode(deps, { token: b.token, email: "cy@other.test" }, meta)).status;
     }
     expect(last).toBe("limited");
+    // No client address (not on Vercel): the per-address limit is skipped, not shared.
+    for (let i = 0; i <= LIMITS.requestPerIp; i++) {
+      last = (await requestCode(deps, { token: a.token, email: `p${i}@x.test` }, { ip: null, userAgent: null })).status;
+    }
+    expect(last).toBe("accepted");
+  });
+
+  it("limits code checks per listed email, per window and per day", async () => {
+    const wrong = (email: string, row: QuoteRow = a) =>
+      verifyCode(deps, { token: row.token, email, code: "000000", consent: true }, from());
+    for (let i = 0; i < LIMITS.verifyPerEmail; i++) expect((await wrong("ana@client.test")).status).toBe("invalid");
+    expect((await wrong("ana@client.test")).status).toBe("limited");
+
+    // A new window does not reset the daily count.
+    await db.execute(sql`delete from quote_rate_limit where key = 'verify:email:ana@client.test'`);
+    await db.execute(
+      sql`update quote_rate_limit set count = ${LIMITS.verifyPerEmailDaily} where key = 'verify-day:email:ana@client.test'`
+    );
+    expect((await wrong("ana@client.test")).status).toBe("limited");
+
+    // Without the quote's address, nobody can run down a viewer's budget.
+    for (let i = 0; i <= LIMITS.verifyPerEmail; i++) {
+      expect((await wrong("cy@other.test", a)).status).toBe("invalid");
+    }
+    const headers = await signIn(b, "cy@other.test");
+    expect((await getAccess(deps, { token: b.token, headers })).state).toBe("open");
   });
 
   it("rejects malformed input before touching anything", async () => {

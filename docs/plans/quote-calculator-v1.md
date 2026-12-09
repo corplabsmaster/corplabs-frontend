@@ -122,6 +122,16 @@ End to end (Playwright on a preview, email captured):
 
 Code side, done: the test list in section 6 is covered by `npm test` and the two browser scripts; `/q` and `/staff` are served `no-store`, `noindex`, `no-referrer` and cannot be framed; the port matches the reference in size and type at 1280 and 390 pixels wide.
 
+An independent security review found no way to see a quote before the gate, cross from one quote to another, or reach a staff action without a staff session. Its five findings were fixed:
+
+- The per-address limit is checked first. The per-email limits count only listed addresses, and the one on code requests is silent, so a stranger cannot lock someone out or learn who is listed.
+- Code checks are also capped at 30 per email per day.
+- The link in staff emails is built from configuration, never from request headers.
+- The client address comes from Vercel's own header; with none, the per-address limit is skipped instead of shared.
+- A refused code for an unlisted email takes as long as one for a listed email.
+
+Known and accepted: someone who has a quote's address and a viewer's email can use up that viewer's code checks for a day. Staff can be locked out the same way by anyone who knows a staff address; that is the price of the daily cap on guessing.
+
 Owner side, before the first real quote:
 
 1. Vercel **Production** env: `DATABASE_URL` (pooled), `BETTER_AUTH_SECRET` (32+ random characters, different from preview), `RESEND_API_KEY`, `STAFF_EMAILS`, and `QUOTE_NOTIFY_EMAILS` if there is a shared inbox. Leave `QUOTE_SEED_EMAILS` off production.

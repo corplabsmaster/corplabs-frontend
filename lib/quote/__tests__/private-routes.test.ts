@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { isPrivateRoute } from "@/lib/private-routes";
+import { siteOrigin } from "@/lib/quote/origin";
 import nextConfig from "@/next.config";
+
+const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
 
 /** The quote and staff pages must stay out of search engines and analytics. */
 describe("private routes", () => {
@@ -38,5 +41,16 @@ describe("private routes", () => {
       expect(headers["X-Frame-Options"]).toBe("DENY");
       expect(headers["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     }
+  });
+
+  it("the address in staff emails comes from configuration only", () => {
+    expect(siteOrigin(env({ BETTER_AUTH_URL: "https://www.corplabs.co/" }))).toBe("https://www.corplabs.co");
+    expect(
+      siteOrigin(env({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "corplabs.co", VERCEL_URL: "x.vercel.app" }))
+    ).toBe("https://corplabs.co");
+    expect(siteOrigin(env({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "b.vercel.app", VERCEL_URL: "x.vercel.app" }))).toBe(
+      "https://b.vercel.app"
+    );
+    expect(siteOrigin(env({}))).toBe("http://localhost:3000");
   });
 });

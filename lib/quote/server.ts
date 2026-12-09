@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { createAuth } from "./auth";
 import { createDb } from "./db/client";
 import { defaultMailer } from "./mail";
+import { siteOrigin } from "./origin";
 import type { QuoteDeps, RequestMeta } from "./service";
 import { parseNotifyEmails } from "./lifecycle";
 import { getStaff, parseStaffEmails } from "./staff";
@@ -26,9 +27,7 @@ export function getQuoteDeps(): QuoteDeps | null {
     return null;
   }
 
-  const baseURL =
-    process.env.BETTER_AUTH_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  const baseURL = siteOrigin();
   const { db } = createDb(url);
   const auth = createAuth({
     db,
@@ -46,8 +45,13 @@ export async function requestMeta(): Promise<RequestMeta & { headers: Headers }>
   const h = await headers();
   return {
     headers: h,
-    // On Vercel the first entry is the client; the platform overwrites the header.
-    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null,
+    // Vercel sets these itself and discards what the caller sent. Elsewhere
+    // X-Forwarded-For is only as good as the proxy in front.
+    ip:
+      h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+      h.get("x-real-ip") ||
+      h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      null,
     userAgent: h.get("user-agent"),
   };
 }
@@ -62,11 +66,9 @@ export function notifyEmails(): string[] {
   return parseNotifyEmails(process.env.QUOTE_NOTIFY_EMAILS, staffEmails());
 }
 
-/** Builds the address of a quote's staff page on the site the request came to. */
-export function staffUrlFor(headers: Headers): (quoteId: string) => string {
-  const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? "localhost:3000";
-  const proto = headers.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return (quoteId) => `${proto}://${host}/staff/quotes/${quoteId}`;
+/** The address of a quote's staff page, for emails to staff. */
+export function staffUrl(quoteId: string): string {
+  return `${siteOrigin()}/staff/quotes/${quoteId}`;
 }
 
 /**
