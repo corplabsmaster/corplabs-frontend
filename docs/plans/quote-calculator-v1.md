@@ -41,7 +41,7 @@ Viewer actions are server actions: request code, verify code with consent, reque
 - **Per quote, derived**: date, opening build (first preset), `presetNote`, document ID (`public_id`), watermark (viewer email and `public_id`).
 - **Components** (`components/quote/`): `QuoteGate`, `ExpiredScreen`, `QuoteCalculator` (the one client component with build and weeks state: inputs, Three Ways to Pay, Budget by Year, Inside the Monthly Plan), `TrainingTable`, `QuoteFaq`, `TermsList` (server-rendered), `CopyProtection`, `StartDiscoveryButton`.
 - **Shared copy** (`data/quote/v1.ts`): hero, option cards, plan tables, terms, footer and the FAQ, except the items below. It is versioned with the rules, or a later copy edit would change a sent quote.
-- **Copy that looks shared but is client-specific** (moves to `copy_overrides`; see question 3):
+- **Copy that looks shared but is client-specific** (moves to `copy_overrides`; see question 1):
   - Training table: "hands-on with your own projects", "Session for consultants or clients", "Loading your existing projects".
   - FAQ "What does the monthly fee include?": the allowance list (staff users, outside users, live projects, AI-read letters) and the matching Terms bullet.
   - FAQ "How long until we can use the system?" and "Can the price go up?" already carry the timeline and cap notes.
@@ -84,14 +84,17 @@ End to end (Playwright on a preview, email captured):
 - `/q/*` is noindex, absent from the sitemap, and loads no GA.
 - Requests beyond the per-email and per-IP limits are refused.
 
-## 7. Open questions
+## 7. Decided (9 Dec 2026)
 
-1. **When does the access window start?** Recommend the first sign-in by any viewer, so a lead who opens the email on day 4 is not locked out.
-2. **Expired screen before sign-in?** Recommend no: sign-in first. Expiry is quote information, and the request then carries a known email.
-3. **Client-specific training and allowance copy.** Recommend neutral defaults, plus an optional "Advanced" section in the form to override per quote.
-4. **Who is staff?** Recommend email-code sign-in limited to a `STAFF_EMAILS` allowlist.
-5. **Where do notifications go?** Recommend one shared inbox, plus the log. Which address?
-6. **Sending address.** Recommend `quotes@corplabs.co`. Someone must add the DNS records.
-7. **Does reopening restart the window?** Recommend yes, same number of days, editable at reopen.
-8. **Unlisted emails in the log.** Recommend keeping them, since they show a forwarded link. Add a line to the privacy page.
-9. **Better Auth fit.** If its OTP plugin fights the uniform-response or per-quote checks in phase 1, fall back to our own small OTP table and keep Better Auth for sessions.
+- The access window starts at the first sign-in by any viewer.
+- The expired screen is shown only after sign-in.
+- Staff sign in by email code, limited to a `STAFF_EMAILS` allowlist.
+- Codes are sent from `quotes@corplabs.co`. Someone must still add the DNS records.
+
+## 8. Open questions
+
+1. **Client-specific training and allowance copy.** Recommend neutral defaults, plus an optional "Advanced" section in the form to override per quote.
+2. **Where do notifications go?** Recommend one shared inbox, plus the log. Which address?
+3. **Does reopening restart the window?** Recommend yes, same number of days, editable at reopen.
+4. **Unlisted emails in the log.** Recommend keeping them, since they show a forwarded link. Add a line to the privacy page.
+5. **Better Auth fit.** If its OTP plugin fights the uniform-response or per-quote checks in phase 1, fall back to our own small OTP table and keep Better Auth for sessions.
