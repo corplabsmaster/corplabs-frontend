@@ -215,7 +215,15 @@
   .staff-field{margin-top:18px}
   .staff-field .small{margin-top:6px}
   .staff-field textarea.gate-input{font-size:15px;font-weight:400;line-height:1.6;resize:vertical}
-  .staff-preset{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+  .staff-preset{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+  .staff-form select.gate-input{appearance:auto;font-size:15px}
+  .staff-preview{margin-top:10px;padding:14px 16px;border:1px dashed var(--border);border-radius:var(--radius-md);background:var(--bg)}
+  .staff-preview p{margin-top:6px;color:var(--fg);line-height:1.6}
+  .staff-preview p.small{color:var(--gray-200)}
+  .staff-form label.staff-tick{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font:500 14px/1.5 var(--font-display);letter-spacing:0;cursor:pointer}
+  .staff-tick input{flex:none;width:16px;height:16px;margin-top:3px;accent-color:var(--primary-300)}
+  .staff-form label.staff-template{display:block;max-width:320px;margin-top:10px}
+  @media (max-width:640px){.staff-preset{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.staff-preset select{grid-column:1/-1}}
   .staff-form>.gate-button{justify-self:start}
   @media (max-width:640px){.staff-dl{grid-template-columns:minmax(0,1fr);gap:2px}.staff-dl dd{margin-bottom:10px}}
 }

@@ -11,7 +11,9 @@ const VALID: Record<string, string> = {
   presetBuild0: "RM 38,000",
   presetLabel1: "Full system",
   presetBuild1: "128000",
+  capNoteManual: "yes",
   capNote: "Cap.",
+  timelineNoteManual: "yes",
   timelineNote: "Timeline.",
   accessDays: "",
 };
@@ -55,6 +57,65 @@ describe("staff quote form", () => {
       presets: "required",
     });
     expect(errorsOf({ trainingRows: "Only a title" })).toEqual({ trainingRows: "format" });
+  });
+
+  it("writes both notes from the figures unless staff chose to edit them", () => {
+    const picked = {
+      capNoteManual: "",
+      timelineNoteManual: "",
+      // Whatever the browser sent as text is ignored.
+      capNote: "Typed in the browser.",
+      timelineNote: "Typed in the browser.",
+      presetPick0: "pilot",
+      presetPick1: "full-low",
+      timelineTemplate: "pilot-then-full",
+    };
+    const result = parse(picked);
+    expect(result.ok && result.value.capNote).toBe(
+      "For the scope in our estimate, the pilot stays at RM 50,000 and the full system will not exceed RM 140,000, discovery included."
+    );
+    expect(result.ok && result.value.timelineNote).toMatch(
+      /^The pilot takes about 8 weeks: 3 weeks of discovery and 5 weeks of build\. Under options 1 and 2 the full system can be ready in about 5 months/
+    );
+
+    // One note generated, the other typed.
+    const mixed = parse({ ...picked, timelineNoteManual: "yes", timelineNote: " By hand. " });
+    expect(mixed.ok && mixed.value.timelineNote).toBe("By hand.");
+    expect(mixed.ok && mixed.value.capNote).toContain("RM 140,000");
+
+    // An edited label or amount on a picked row still counts as that pick.
+    const edited = parse({ ...picked, presetBuild0: "41,500", timelineTemplate: "pilot-only" });
+    expect(edited.ok && edited.value.capNote).toContain("the pilot stays at RM 54,000");
+    expect(edited.ok && edited.value.timelineNote).toMatch(/^The pilot takes about 9 weeks/);
+
+    // No template picked: the default.
+    expect(parse({ ...picked, timelineTemplate: "" }).ok).toBe(true);
+  });
+
+  it("a single custom estimate gets both notes", () => {
+    const result = parse({
+      capNoteManual: "",
+      timelineNoteManual: "",
+      presetPick0: "custom",
+      presetLabel0: "Phase 1",
+      presetBuild0: "75000",
+      presetLabel1: "",
+      presetBuild1: "",
+      timelineTemplate: "single-build",
+    });
+    expect(result.ok && result.value.capNote).toBe(
+      "For the scope in our estimate, the price will not exceed RM 87,000, discovery included."
+    );
+    expect(result.ok && result.value.timelineNote).toMatch(/^The system can be ready in about 3 months: 3 weeks of discovery and 10 weeks of build\./);
+  });
+
+  it("refuses a template the estimates cannot fill, and a manual note left empty", () => {
+    const one = { capNoteManual: "", timelineNoteManual: "", presetLabel1: "", presetBuild1: "" };
+    expect(errorsOf({ ...one, timelineTemplate: "pilot-then-full" })).toEqual({ timelineNote: "template" });
+    expect(errorsOf({ ...one, timelineTemplate: "nonsense" })).toEqual({ timelineNote: "template" });
+    expect(errorsOf({ capNote: "" })).toEqual({ capNote: "required" });
+    // A broken estimate is reported on its own, without a second error about the notes.
+    expect(errorsOf({ ...one, presetBuild0: "29000" })).toEqual({ presets: "range" });
   });
 
   it("reads per-quote wording", () => {

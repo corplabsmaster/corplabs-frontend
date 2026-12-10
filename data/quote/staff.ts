@@ -1,4 +1,5 @@
 import type { QuoteEventType } from "@/lib/quote/db/schema";
+import type { TimelineTemplate } from "./packages";
 import type { WindowChange } from "@/lib/quote/lifecycle";
 import type { QuoteFormField, QuoteStatus, ViewerChange } from "@/lib/quote/staff";
 
@@ -37,9 +38,14 @@ export const staffCopy = {
       discoveryWeeks: { label: "Discovery, in weeks", help: "The length quoted to this client, 1 to {maxWeeks}." },
       presets: {
         label: "Build estimates",
-        help: "One to four buttons the client can press. Each build must be between {minBuild} and {maxBuild}. The first one is shown when the page opens.",
+        help: "One to four buttons the client can press. Pick a standard package, then change its label or amount if you need to, or pick Custom and type both. Each build must be between {minBuild} and {maxBuild}. The first one is shown when the page opens.",
         name: "Label",
         amount: "Build, RM",
+        pick: "Package",
+        none: "None",
+        custom: "Custom",
+        /** A package in the list: "Pilot · RM 38,000". */
+        option: "{label} · {build}",
       },
       accessDays: {
         label: "Access window, in days",
@@ -47,9 +53,12 @@ export const staffCopy = {
       },
       capNote: {
         label: "Cap note",
-        help: "Completes the answer to “Can the price go up after we agree it?”. For example: For the scope in our estimate, the pilot stays at RM 50,000 and the full system will not exceed RM 210,000, discovery included.",
+        help: "Completes the answer to “Can the price go up after we agree it?”. Written from the build estimates plus the discovery fee, rounded up to the next RM 1,000.",
       },
-      timelineNote: { label: "Timeline note", help: "The whole answer to “How long until we can use the system?”." },
+      timelineNote: {
+        label: "Timeline note",
+        help: "The whole answer to “How long until we can use the system?”. Written from the discovery weeks and the build time the calculator gives each estimate.",
+      },
       trainingRows: {
         label: "Optional training rows",
         help: "Leave empty for the standard rows. Otherwise one row per line: Title | Detail | Price. The price is a number of hours, or the word quoted or included.",
@@ -62,7 +71,20 @@ export const staffCopy = {
         label: "Allowances line in the terms",
         help: "Leave empty for the standard line.",
       },
-    } satisfies Record<QuoteFormField, { label: string; help: string; name?: string; amount?: string }>,
+    } satisfies Record<QuoteFormField, { label: string; help: string } & Record<string, string>>,
+    notes: {
+      preview: "What the client will read",
+      manual: "Edit manually",
+      manualHelp: "Your text is saved as typed and no longer follows the figures above.",
+      empty: "Add a build estimate and a discovery length to see this note.",
+      template: "Template",
+      templates: {
+        "pilot-then-full": "Pilot then full system",
+        "pilot-only": "Pilot only",
+        "single-build": "Single build",
+      } satisfies Record<TimelineTemplate, string>,
+      cannot: "This template needs a pilot and at least one larger estimate. Pick another template or add an estimate.",
+    },
     errors: {
       required: "This is needed.",
       long: "This is too long.",
@@ -70,6 +92,7 @@ export const staffCopy = {
       many: "A quote can have at most 20 viewers.",
       range: "This is outside the allowed range.",
       label: "Each build estimate needs a short label and an amount.",
+      template: "This template needs a pilot and at least one larger estimate. Pick another template or add an estimate.",
       format: "Each row needs three parts separated by |, and the price must be hours, quoted or included.",
     } as Record<string, string>,
     summary: "Some fields need attention. Nothing was saved.",

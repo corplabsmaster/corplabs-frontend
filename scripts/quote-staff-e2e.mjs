@@ -104,21 +104,63 @@ try {
     assert.match(await page.locator(".staff-nav").textContent(), new RegExp(staffEmail));
   });
 
-  await step("the form refuses bad input and keeps what was typed", async () => {
+  await step("picking a package fills its row, and the notes follow the figures", async () => {
     await page.goto(`${base}/staff/quotes/new`);
+    await page.fill("#discoveryWeeks", "2");
+    assert.equal(await page.inputValue('input[name="presetLabel0"]'), "Pilot");
+    assert.equal(await page.inputValue('input[name="presetBuild0"]'), "38,000");
+    assert.equal(await page.inputValue('input[name="presetBuild2"]'), "198,000");
+    const cap = page.locator("#capNote-preview p");
+    const timeline = page.locator("#timelineNote-preview p");
+    assert.match(await cap.textContent(), /pilot stays at RM 46,000 and the full system will not exceed RM 206,000/);
+    assert.match(await timeline.textContent(), /2 weeks of discovery/);
+
+    // Custom keeps manual entry; "None" empties a row.
+    await page.selectOption('select[name="presetPick2"]', "");
+    assert.equal(await page.inputValue('input[name="presetBuild2"]'), "");
+    await page.selectOption('select[name="presetPick1"]', "custom");
+    await page.fill('input[name="presetLabel1"]', "Full system");
+    await page.fill('input[name="presetBuild1"]', "150000");
+    assert.match(await cap.textContent(), /RM 46,000 and the full system will not exceed RM 158,000/);
+    await page.selectOption('select[name="presetPick1"]', "full-low");
+    assert.equal(await page.inputValue('input[name="presetBuild1"]'), "128,000");
+    await page.selectOption('select[name="presetPick1"]', "custom");
+    await page.fill('input[name="presetLabel1"]', "Full system");
+    await page.fill('input[name="presetBuild1"]', "150000");
+
+    // Templates rewrite the timeline; one that needs a second estimate says so.
+    const both = await timeline.textContent();
+    await page.selectOption('select[name="timelineTemplate"]', "pilot-only");
+    const pilotOnly = await timeline.textContent();
+    assert.notEqual(pilotOnly, both);
+    await page.selectOption('select[name="timelineTemplate"]', "single-build");
+    assert.notEqual(await timeline.textContent(), pilotOnly);
+    await page.selectOption('select[name="timelineTemplate"]', "pilot-then-full");
+    await page.selectOption('select[name="presetPick1"]', "");
+    assert.match(await timeline.textContent(), /needs/i);
+    assert.match(await cap.textContent(), /RM 46,000/);
+    await page.selectOption('select[name="presetPick1"]', "custom");
+    await page.fill('input[name="presetLabel1"]', "Full system");
+    await page.fill('input[name="presetBuild1"]', "150000");
+  });
+  await shot(page, "staff-form-picks.png");
+
+  await step("the form refuses bad input and keeps what was typed", async () => {
     await page.fill("#clientName", "Borneo Timber Sdn Bhd");
     await page.fill("#project", "Yard Tracker");
     await page.fill("#viewerEmails", "ana@borneo.test, not-an-email");
-    await page.fill("#discoveryWeeks", "2");
-    await page.fill('input[name="presetLabel0"]', "Pilot");
+    // "Edit manually" starts from the written note; an empty one is refused.
+    await page.check('input[name="timelineNoteManual"]');
+    assert.match(await page.inputValue("#timelineNote"), /2 weeks of discovery/);
+    await page.fill("#timelineNote", "");
     await page.fill('input[name="presetBuild0"]', "20000");
-    await page.fill("#timelineNote", "About 7 weeks.");
     await page.click(".staff-form > .gate-button");
     await page.waitForSelector(".staff-form > .gate-error");
     const errors = await page.locator(".staff-field .gate-error").allTextContents();
     assert.equal(errors.length, 3, `expected 3 field errors, got: ${errors.join(" | ")}`);
     assert.equal(await page.inputValue("#clientName"), "Borneo Timber Sdn Bhd");
     assert.equal(await page.inputValue('input[name="presetBuild0"]'), "20000");
+    assert.equal(await page.inputValue('input[name="presetLabel1"]'), "Full system");
     assert.equal(new URL(page.url()).pathname, "/staff/quotes/new");
   });
   await shot(page, "staff-form.png");
@@ -128,9 +170,8 @@ try {
   await step("a valid form creates the quote and shows its private link", async () => {
     await page.fill("#viewerEmails", "ana@borneo.test\nben@borneo.test");
     await page.fill('input[name="presetBuild0"]', "45,000");
-    await page.fill('input[name="presetLabel1"]', "Full system");
-    await page.fill('input[name="presetBuild1"]', "150000");
-    await page.fill("#capNote", "The pilot stays at RM 53,000.");
+    await page.fill("#timelineNote", "About 7 weeks.");
+    assert.match(await page.locator("#capNote-preview p").textContent(), /RM 53,000 and the full system will not exceed RM 158,000/);
     await page.click(".staff-form > .gate-button");
     await page.waitForURL(/\/staff\/quotes\/[0-9a-f-]{36}$/);
     quoteId = page.url().split("/").pop();
@@ -176,7 +217,7 @@ try {
     assert.equal(await viewer.locator("#presets button").count(), 2);
     assert.match(await viewer.locator("#amount-help").textContent(), /RM 53,000 and RM 158,000/);
     const faq = await viewer.locator('section[aria-labelledby="faq-h"]').textContent();
-    assert.ok(faq.includes("The pilot stays at RM 53,000.") && faq.includes("About 7 weeks."));
+    assert.ok(faq.includes("the pilot stays at RM 53,000 and the full system will not exceed RM 158,000, discovery included.") && faq.includes("About 7 weeks."));
     const svg = decodeURIComponent(await viewer.locator("#wm").evaluate((el) => getComputedStyle(el).backgroundImage));
     assert.ok(svg.includes("cy@borneo.test"));
   });
