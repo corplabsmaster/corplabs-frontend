@@ -14,20 +14,35 @@ function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/** The watermark is one small SVG tile, repeated across the whole screen. */
+/** How strongly the watermark shows over the page. Readable on a phone, quiet behind the figures. */
+const WATERMARK_OPACITY = 0.14;
+
+/**
+ * The watermark is one small SVG tile, repeated across the whole screen. The
+ * tile holds two rows of the mark, the second shifted half a tile sideways,
+ * and is cut close to the text, so even a 390px-wide phone always has the
+ * viewer and the quote ID on screen.
+ */
 function watermark(lines: string[]) {
   const span = Math.max(...lines.map((l) => l.length)) * 7.6;
-  const w = Math.round(span * 0.914 + 70);
-  const h = Math.round(span * 0.407 + 84);
-  const text = lines
-    .map(
-      (line, i) =>
-        `<text x="${w / 2}" y="${h / 2 - 4 + i * 20}" textLength="${Math.round(line.length * 7.6)}">${esc(line)}</text>`
-    )
-    .join("");
+  // The text is turned 24 degrees: cos 24 = 0.914, sin 24 = 0.407.
+  const w = Math.round(span * 0.914 + 24);
+  const row = Math.round(span * 0.407 + 44);
+  const h = row * 2;
+  const mark = (cx: number, cy: number) =>
+    `<g transform="rotate(-24 ${cx} ${cy})">` +
+    lines
+      .map(
+        (line, i) =>
+          `<text x="${cx}" y="${cy - 4 + i * 20}" textLength="${Math.round(line.length * 7.6)}">${esc(line)}</text>`
+      )
+      .join("") +
+    "</g>";
+  // The shifted row is drawn at both edges so its halves meet across tiles.
+  const marks = mark(w / 2, row / 2) + mark(0, row * 1.5) + mark(w, row * 1.5);
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
-    `<g transform="rotate(-24 ${w / 2} ${h / 2})" fill="#fff" fill-opacity="0.06" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle">${text}</g></svg>`;
+    `<g fill="#fff" fill-opacity="${WATERMARK_OPACITY}" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle">${marks}</g></svg>`;
   return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 }
 
