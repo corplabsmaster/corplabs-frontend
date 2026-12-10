@@ -218,6 +218,10 @@ try {
     const svg = decodeURIComponent(image);
     assert.ok(svg.includes(email), "watermark lacks the viewer email");
     assert.ok(svg.includes(`ID ${docId} · Confidential`), "watermark lacks the quote ID");
+    // Strong enough to read on a phone, and a tile small enough to repeat across one.
+    assert.equal(Number(/fill-opacity="([\d.]+)"/.exec(svg)[1]), 0.14);
+    assert.ok(Number(/width="(\d+)"/.exec(svg)[1]) <= 390, "one watermark tile is wider than a phone");
+    assert.equal(svg.split(email).length - 1, 3, "the tile should hold a second, shifted row");
     assert.equal(await page.locator("html:has(.quote-protected)").count(), 1);
   });
 
@@ -277,6 +281,7 @@ try {
       if (shots) {
         await ref.screenshot({ path: path.join(shots, `reference-${width}.png`), fullPage: true });
         await page.screenshot({ path: path.join(shots, `port-${width}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(shots, `port-${width}-screen.png`) });
       }
     }
     await page.setViewportSize({ width: 1280, height: 900 });
