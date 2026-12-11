@@ -9,6 +9,12 @@ import {
   type QuotePreset,
   type TrainingRow,
 } from "./db/schema";
+import {
+  DEFAULT_TIMELINE_TEMPLATE,
+  TIMELINE_TEMPLATES,
+  type TimelineTemplate,
+} from "@/data/quote/packages";
+import { capNoteFor, kindOfPick, timelineNoteFor, wholeAmount as whole, type Estimate } from "./notes";
 import type { QuoteRules } from "./rules/types";
 import {
   LIMITS,
@@ -276,14 +282,14 @@ export function trainingRowsText(rows: TrainingRow[]): string {
     .join("\n");
 }
 
-const whole = (input: string): number => {
-  const digits = input.replace(/[,\s]|rm/gi, "");
-  return /^\d+$/.test(digits) ? Number(digits) : NaN;
-};
-
 /**
  * Validates the staff form. `get` reads a field as text. Error values are
  * short codes; data/quote/staff.ts holds the sentences.
+ *
+ * The cap note and the timeline note are written here from the figures
+ * (lib/quote/notes.ts), not taken from the browser, unless staff ticked
+ * "edit manually" for that note. Either way the finished text is what the
+ * quote stores.
  */
 export function parseQuoteForm(get: (name: string) => string, rules: QuoteRules): ParsedQuoteForm {
   const errors: QuoteFormErrors = {};
@@ -296,8 +302,10 @@ export function parseQuoteForm(get: (name: string) => string, rules: QuoteRules)
 
   const clientName = text("clientName", 200);
   const project = text("project", 120);
-  const capNote = text("capNote", 2000);
-  const timelineNote = text("timelineNote", 2000);
+  const capManual = get("capNoteManual") === "yes";
+  const timelineManual = get("timelineNoteManual") === "yes";
+  let capNote = capManual ? text("capNote", 2000) : "";
+  let timelineNote = timelineManual ? text("timelineNote", 2000) : "";
 
   const rawEmails = get("viewerEmails").split(/[\s,;]+/).filter(Boolean);
   const emails = rawEmails.map((e) => normaliseEmail(e));
@@ -313,6 +321,7 @@ export function parseQuoteForm(get: (name: string) => string, rules: QuoteRules)
   if (!(accessDays >= 1 && accessDays <= 30)) errors.accessDays = "range";
 
   const presets: QuotePreset[] = [];
+  const estimates: Estimate[] = [];
   for (let i = 0; i < FORM_PRESETS; i++) {
     const label = get(`presetLabel${i}`).trim();
     const amount = get(`presetBuild${i}`).trim();
@@ -320,9 +329,25 @@ export function parseQuoteForm(get: (name: string) => string, rules: QuoteRules)
     const build = whole(amount);
     if (!label || label.length > 40) errors.presets = "label";
     else if (!(build >= rules.minBuild && build <= rules.maxBuild)) errors.presets = "range";
-    else presets.push({ label, build });
+    else {
+      presets.push({ label, build });
+      estimates.push({ build, kind: kindOfPick(get(`presetPick${i}`)) });
+    }
   }
   if (presets.length === 0 && !errors.presets) errors.presets = "required";
+
+  // Notes are generated only from figures that passed; their own errors are
+  // enough when they did not.
+  if (!errors.presets && !errors.discoveryWeeks) {
+    if (!capManual) capNote = capNoteFor(rules, discoveryWeeks, estimates) ?? "";
+    if (!timelineManual) {
+      const picked = get("timelineTemplate") || DEFAULT_TIMELINE_TEMPLATE;
+      const template = TIMELINE_TEMPLATES.find((t) => t === picked) as TimelineTemplate | undefined;
+      const note = template ? timelineNoteFor(rules, discoveryWeeks, estimates, template) : null;
+      if (note) timelineNote = note;
+      else errors.timelineNote = "template";
+    }
+  }
 
   const copyOverrides: QuoteCopyOverrides = {};
   const monthlyIncludes = text("monthlyIncludes", 2000, false);
